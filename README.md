@@ -63,6 +63,7 @@ Keep a separate MP4 and JSON pair for each wallpaper if you want different style
 | The launcher says ChatGPT is already running | Save your work, quit the app completely, then start it again with `Start-ChatGPT.cmd`. |
 | The app opens but the effects never appear | Keep the main ChatGPT window visible during startup. Check the last message in the launcher console or the end of `launcher.log` in the launcher folder. |
 | The drawing is sparse or the first frame is black | Increase `frameTime` to a frame with visible detail, then replay the preview. Try a higher `strokeDensity` if the sketch still has too few lines. |
+| The wallpaper disappears while ChatGPT is open | [Restart the wallpaper launcher](#wallpaper-disappears-while-chatgpt-is-open). |
 | The wallpaper looks frozen | Check whether Windows is using reduced motion. The launcher honors that setting by skipping the intro and pausing the wallpaper. |
 | The sweep or wallpaper stutters | Try a lower-resolution H.264 MP4 or a 30 fps encode. Replay in the browser first, then check how it runs in the desktop app. |
 | The browser works but a pane stays opaque in the desktop app | Compare the app build on the two PCs. Desktop updates can change the layout markers used by the launcher. |
@@ -74,6 +75,14 @@ To check which desktop package is installed, run this read-only command in Power
 ```powershell
 Get-AppxPackage -Name OpenAI.Codex | Select-Object Name, Version, Architecture
 ```
+
+### Wallpaper disappears while ChatGPT is open
+
+ChatGPT Live checks that its local connection still belongs to the ChatGPT Desktop app. If this check fails, the launcher can stop and remove the wallpaper while ChatGPT stays open.
+
+1. Save anything you are typing. In the ChatGPT menu, choose **Quit**. If ChatGPT stays open, look for its icon in the Windows system tray next to the clock, right-click it, and choose **Quit** there.
+2. Open the folder you extracted, double-click **`Start-ChatGPT.cmd`**, and keep ChatGPT visible. Complete the intro, then open a conversation and check that the wallpaper loops.
+3. If the wallpaper disappears again, double-click **`Preview.cmd`** to check whether the same video plays in the browser. Open **`launcher.log`** from the launcher folder in Notepad. If you ask for help, include the last error and say whether the preview worked. Keep `session.json` private.
 
 ## Turn off the effects or remove the launcher
 
