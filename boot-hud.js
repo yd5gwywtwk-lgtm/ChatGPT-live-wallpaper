@@ -2,11 +2,13 @@
 globalThis.mountCodexBootHud = function ({root, assets, language, onReady = () => {}, onComplete}) {
     const vietnamese = language === 'vi';
     const label = (english, vietnameseText) => vietnamese ? vietnameseText : english;
-    const drawingTitle = label('DRAWING THE LOGO', 'ĐANG VẼ BIỂU TƯỢNG');
-    const drawingSubtitle = label('TRACING THE OUTLINE', 'ĐANG VẼ ĐƯỜNG VIỀN');
-    const fillingTitle = label('FILLING THE LOGO', 'ĐANG TÔ BIỂU TƯỢNG');
-    const fillingSubtitle = label('PREPARING THE WALLPAPER', 'ĐANG CHUẨN BỊ HÌNH NỀN');
+    const drawingTitle = label('RECEIVING REQUEST', 'ĐANG TIẾP NHẬN YÊU CẦU');
+    const drawingSubtitle = label('ACCESS REQUEST RECEIVED', 'ĐÃ NHẬN YÊU CẦU TRUY CẬP');
+    const fillingTitle = label('READING PERMISSIONS', 'BẮT ĐẦU ĐỌC QUYỀN HẠN');
+    const fillingSubtitle = label('PERMISSION READ STARTED', 'ĐANG ĐỌC QUYỀN HẠN');
     const elapsedLabel = label('ELAPSED', 'THỜI GIAN');
+    const awaitingConfirmation = label('AWAITING CONFIRMATION', 'CHỜ XÁC NHẬN');
+    const verified = label('COMPLETE · VERIFIED', 'HOÀN TẤT · ĐÃ XÁC THỰC');
     const timers = [];
     const objectUrls = [];
     let bootClock, hexTimer, keydown;
@@ -290,26 +292,26 @@ globalThis.mountCodexBootHud = function ({root, assets, language, onReady = () =
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-1">
-          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">${label('STARTUP SEQUENCE', 'BẮT ĐẦU KHỞI ĐỘNG')}</span></div>
-          <div class="chatgpt-hud-subtitle" data-stagger="14">${label('CHATGPT LIVE INTRO', 'GIỚI THIỆU CHATGPT LIVE')}</div>
+          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">${label('ACCESS REQUEST', 'YÊU CẦU QUYỀN TRUY CẬP')}</span></div>
+          <div class="chatgpt-hud-subtitle" data-stagger="14">${label('ACCESS PERMISSION REQUIRED', 'ĐANG CHỜ CẤP QUYỀN')}</div>
           <button class="chatgpt-hud-btn" id="chatgpt-btn-grant" type="button">
-            <span>${label('CONTINUE', 'TIẾP TỤC')}</span>
+            <span>${label('GRANT ACCESS', 'CẤP QUYỀN')}</span>
           </button>
           <div class="chatgpt-hud-hint">${label('Press Enter or Space to continue', 'Nhấn Enter hoặc phím cách để tiếp tục')}</div>
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-2">
-          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">${label('WALLPAPER REVEAL', 'HIỆU ỨNG HÌNH NỀN')}</span></div>
-          <div class="chatgpt-hud-subtitle" data-stagger="14">${label('READY TO START', 'SẴN SÀNG BẮT ĐẦU')}</div>
+          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">${label('IDENTITY CHECK', 'XÁC MINH DANH TÍNH')}</span></div>
+          <div class="chatgpt-hud-subtitle" data-stagger="14">${label('IDENTITY VERIFICATION', 'ĐANG CHỜ XÁC NHẬN')}</div>
           <div class="chatgpt-id-table">
             <div class="chatgpt-id-row"><span>${label('APP', 'ỨNG DỤNG')}</span><span>ChatGPT</span></div>
             <div class="chatgpt-id-row"><span>${label('MODE', 'CHẾ ĐỘ')}</span><span>${label('INTRO', 'KHỞI ĐỘNG')}</span></div>
-            <div class="chatgpt-id-row"><span>${label('STATUS', 'TRẠNG THÁI')}</span><span>${label('READY', 'SẴN SÀNG')}</span></div>
+            <div class="chatgpt-id-row"><span>${label('STATUS', 'TRẠNG THÁI')}</span><span>${awaitingConfirmation}</span></div>
           </div>
           <button class="chatgpt-hud-btn" id="chatgpt-btn-confirm" type="button">
-            <span>${label('START REVEAL', 'BẮT ĐẦU HIỆU ỨNG')}</span>
+            <span>${label('CONFIRM IDENTITY', 'XÁC NHẬN')}</span>
           </button>
-          <div class="chatgpt-hud-hint">${label('Press Enter or Space to start', 'Nhấn Enter hoặc phím cách để bắt đầu')}</div>
+          <div class="chatgpt-hud-hint">${label('Press Enter or Space to confirm', 'Nhấn Enter hoặc phím cách để xác nhận')}</div>
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-morph">
@@ -344,8 +346,8 @@ globalThis.mountCodexBootHud = function ({root, assets, language, onReady = () =
               <div class="chatgpt-orbit-dot w" style="bottom:24%;right:28%"></div>
             </div>
             <div>
-              <div class="chatgpt-hud-title" data-stagger="24" style="font-size:17px;letter-spacing:0.1em;margin-bottom:6px">${label('REVEAL COMPLETE', 'HIỆU ỨNG HOÀN TẤT')}</div>
-              <div class="chatgpt-hud-subtitle" data-stagger="14" style="margin-bottom:0;font-size:9px;letter-spacing:0.24em">${label('OPENING THE CHAT WINDOW', 'ĐANG MỞ CỬA SỔ CHAT')}</div>
+              <div class="chatgpt-hud-title" data-stagger="24" style="font-size:17px;letter-spacing:0.1em;margin-bottom:6px">${verified}</div>
+              <div class="chatgpt-hud-subtitle" data-stagger="14" style="margin-bottom:0;font-size:9px;letter-spacing:0.24em">${label('READ COMPLETE', 'ĐỌC QUYỀN HẠN HOÀN TẤT')}</div>
             </div>
           </div>
         </div>
@@ -466,11 +468,11 @@ globalThis.mountCodexBootHud = function ({root, assets, language, onReady = () =
       }
       const meta = [
         [label('INITIALIZING', 'KHỞI TẠO'), label('LOADING INTRO', 'ĐANG TẢI HIỆU ỨNG'), 10],
-        [label('STARTUP', 'KHỞI ĐỘNG'), label('READY TO CONTINUE', 'SẴN SÀNG TIẾP TỤC'), 24],
-        [label('REVEAL', 'HIỆU ỨNG'), label('READY TO START', 'SẴN SÀNG BẮT ĐẦU'), 42],
-        [label('OUTLINE', 'ĐƯỜNG VIỀN'), drawingTitle, 58],
-        [label('FILL', 'TÔ MÀU'), fillingTitle, 74],
-        [label('COMPLETE', 'HOÀN TẤT'), label('REVEAL COMPLETE', 'HIỆU ỨNG HOÀN TẤT'), 90],
+        [label('AUTHORIZATION', 'CẤP QUYỀN'), label('AWAITING OPERATOR CONSENT', 'CHỜ CẤP QUYỀN'), 24],
+        [label('IDENTITY CHECK', 'XÁC MINH DANH TÍNH'), awaitingConfirmation, 42],
+        [label('ACCESS VECTOR', 'TRUY CẬP'), drawingTitle, 58],
+        [label('PERMISSION STREAM', 'ĐỌC QUYỀN HẠN'), fillingTitle, 74],
+        [label('VERIFY', 'XÁC THỰC'), verified, 90],
         [label('WELCOME', 'CHÀO MỪNG'), label('CHATGPT SESSION ACTIVE', 'CHATGPT ĐÃ SẴN SÀNG'), 100]
       ];
       stepLabel.textContent = `[ 0${idx} / 06 ] ${meta[idx][0]}`;
