@@ -7,7 +7,7 @@ import {randomUUID,randomBytes} from 'node:crypto';
 import {createServer} from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
 import {isMain,session} from './cdp.mjs';
-import {bootAssetFiles} from './boot-hud-assets.mjs';
+import {bootAssetFiles,wallpaperFiles} from './boot-hud-assets.mjs';
 import {introSettingsFile,parseIntroLanguage} from './intro-settings.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),run=promisify(execFile),argv=process.argv.slice(2);
 const stateFile=resolve(argv.find(x=>x.startsWith('--state='))?.slice(8)||join(root,'session.json'));
@@ -20,14 +20,24 @@ if(argv.includes('--restore')){
  if(!r.ok)throw Error('Restore failed');console.log(await r.text());process.exit(0);
 }
 if(!validPort(port)||!Number.isInteger(pid)||pid<1||!exe)throw Error('Invalid launch state');
+async function readWallpaper() {
+ for (const path of Object.values(wallpaperFiles)) {
+  try {
+   const bytes = await readFile(join(root,path));
+   console.log('Using wallpaper: '+path);
+   return bytes;
+  } catch (error) {
+   if (error.code !== 'ENOENT') throw error;
+  }
+ }
+ console.warn('No wallpaper found. Extract the whole launcher folder or add assets/goku-loop.mp4.');
+ return null;
+}
 const [bootSource,revealSource,rendererSource,wallpaper,revealSettings,introLanguage]=await Promise.all([
  readFile(join(root,'boot-hud.js'),'utf8'),
  readFile(join(root,'wallpaper-reveal.js'),'utf8'),
  readFile(join(root,'renderer.js'),'utf8'),
- readFile(join(root,'assets/goku-loop.mp4')).catch(error=>{
-  if(error.code==='ENOENT')return null;
-  throw error;
- }),
+ readWallpaper(),
  readFile(join(root,'assets/goku-loop.json'),'utf8')
   .then(text=>JSON.parse(text.replace(/^\uFEFF/,'')))
   .catch(error=>{

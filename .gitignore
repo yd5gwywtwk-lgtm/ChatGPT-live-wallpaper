@@ -5,6 +5,7 @@ session.json.tmp
 *.log
 *.lnk
 *.mp4
+!/assets/demo-wallpaper.mp4
 *.mkv
 *.ico
 *.jpg

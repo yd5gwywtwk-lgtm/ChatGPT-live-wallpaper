@@ -1,8 +1,8 @@
-import {bootAssetFiles} from './boot-hud-assets.mjs';
+import {bootAssetFiles, wallpaperFiles} from './boot-hud-assets.mjs';
 import {introSettingsFile, parseIntroLanguage} from './intro-settings.mjs';
 
-const wallpaper='assets/goku-loop.mp4';
 const bootAssets=Object.fromEntries(Object.entries(bootAssetFiles).map(([key,[path]])=>[key,path]));
+let wallpaperPath;
 async function readRevealSettings(){
  try {
   const response=await fetch('assets/goku-loop.json');
@@ -25,17 +25,24 @@ async function readIntroLanguage() {
     return 'en';
   }
 }
+async function findWallpaper() {
+  for (const path of Object.values(wallpaperFiles)) {
+    const response = await fetch(path, {method: 'HEAD'});
+    if (response.ok) return path;
+    if (response.status !== 404) throw Error('Unable to open ' + path);
+  }
+}
 async function start(){
  const errorBox=document.querySelector('#error');
  errorBox.hidden=true;
  try{
-  const [response, introLanguage] = await Promise.all([
-    fetch(wallpaper, {method:'HEAD'}),
+  const [mediaUrl, introLanguage] = await Promise.all([
+    findWallpaper(),
     readIntroLanguage(),
   ]);
-  if(!response.ok&&response.status!==404)throw Error('Unable to open '+wallpaper);
-  const revealSettings=response.ok?await readRevealSettings():undefined;
-  await installGokuStartup({mediaUrl:response.ok?wallpaper:undefined,bootAssets,intro:true,force:true,revealSettings,introLanguage});
+  const revealSettings=mediaUrl?await readRevealSettings():undefined;
+  await installGokuStartup({mediaUrl,bootAssets,intro:true,force:true,revealSettings,introLanguage});
+  wallpaperPath=mediaUrl;
  }catch(error){
   errorBox.hidden=false;
   errorBox.textContent=error.message;
@@ -82,7 +89,9 @@ document.querySelectorAll('[data-page]').forEach(button => {
 setInterval(()=>{
  const state=window.__gokuStartup?.status();
  const label=state?.phase==='intro'?'ChatGPT intro':state?.reveal.state==='drawing'?'Drawing the background'
-  :state?.reveal.state==='color'?'Revealing color':state?.videoWidth?'Video wallpaper':'Local preview';
+  :state?.reveal.state==='color'?'Revealing color'
+  :state?.videoWidth?(wallpaperPath===wallpaperFiles.demo?'Sample wallpaper':'Your video wallpaper')
+  :state?.phase==='ambient'?'No wallpaper loaded. Extract the whole ZIP or add assets/goku-loop.mp4.':'Local preview';
  const status=document.querySelector('#status');
  if(status.textContent!==label)status.textContent=label;
 },150);

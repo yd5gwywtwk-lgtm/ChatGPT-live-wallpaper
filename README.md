@@ -2,21 +2,19 @@
 
 ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent startup animation in English or Vietnamese and a full-window video wallpaper. The wallpaper is drawn as an outline, fills with color, and then loops silently. The message composer uses a translucent blur, while the wallpaper behind the conversation stays sharp.
 
-## Requirements
+## Quick start on Windows
 
-- A Windows PC with **ChatGPT Desktop by OpenAI** installed from Microsoft Store. Open the app and sign in on that PC first. [Get ChatGPT Desktop](https://apps.microsoft.com/detail/9PLM9XGG6VKS)
-- The launcher looks for the Windows package `OpenAI.Codex` and uses the Node.js runtime bundled with it. The project has no npm dependencies.
-- An H.264 MP4 for the animated wallpaper. The Windows ZIP includes an example video and matching sketch settings. If you download just the source, supply your own MP4.
+You need a Windows PC with **ChatGPT Desktop by OpenAI** from Microsoft Store. Open the app and sign in once before continuing. The download below includes a sample wallpaper. [Get ChatGPT Desktop](https://apps.microsoft.com/detail/9PLM9XGG6VKS)
 
-## Install on another Windows PC
+1. **Download and unzip.** [Download ZIP](https://github.com/yd5gwywtwk-lgtm/chatgpt-live-windows/archive/refs/heads/main.zip). Right-click the ZIP and choose **Extract All**. Put the extracted folder somewhere you plan to keep it, such as **Documents**.
+2. **Double-click `Preview.cmd`.** Your browser opens a local demo. In the intro, click **Grant Access**, then **Confirm Identity**. These buttons advance the animation. Wait for the sample wallpaper to appear. You can press **Esc** to skip the intro. Close the preview window when finished.
+3. **Double-click `Start-ChatGPT.cmd`.** First, save anything you are typing in ChatGPT and quit the app completely. Use **Quit** from the app menu or system tray if closing the window leaves it running. Keep the main ChatGPT window visible until the intro appears. After the intro, open a conversation to check the wallpaper.
 
-1. **Download the launcher.** Choose **Code → Download ZIP** on GitHub and add a video as described below. A packaged Windows ZIP, when available under [Releases](../../releases), includes an example video. Anyone can download the source from this repository.
-2. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and select **Extract All**. Keep the extracted launcher folder somewhere permanent, such as `Documents\ChatGPT-Live`. Open that folder and check that you can see `Preview.cmd`, `Start-ChatGPT.cmd`, and the `assets` folder.
-3. **Preview the effect.** Double-click `Preview.cmd`. In the browser, select **Grant Access**, then **Confirm Identity**, and wait for the logo and wallpaper reveal to finish. Open **Long conversation** to see the wallpaper behind the text and check the composer’s blur. **Replay intro** starts the preview again. Close the preview console to stop its local server.
-4. **Try the real app.** Save any draft and quit ChatGPT completely. If closing the window leaves it running, use **Quit** from the app menu or tray when available. Double-click `Start-ChatGPT.cmd`, then leave the ChatGPT window visible while the launcher connects. After completing the intro, open a conversation and check the wallpaper, playback, and composer.
-5. **Add the desktop shortcut.** Once the real app works on that PC, double-click `Install-Desktop-Icon.cmd`. The installer backs up an existing desktop `ChatGPT.lnk` when present and creates a shortcut to this launcher. On later launches, quit ChatGPT completely first and use **ChatGPT** on the desktop. Keep the launcher folder at its original path because the shortcut points to it.
+**Optional shortcut.** After step 3 works, double-click **`Install-Desktop-Icon.cmd`**. Use the **ChatGPT** icon on your desktop next time. Windows needs the launcher folder to stay in the same place.
 
-The intro buttons advance the animation and request no permissions or sign-in details. `Enter` and `Space` also advance these screens. Press `Esc` or select **Skip** to go straight to the wallpaper. The preview is a local mock conversation. Its message field is only for checking readability.
+**Go back to normal.** Use **`Restore-Desktop-Icon.cmd`** to undo the shortcut change, then quit ChatGPT and reopen it from **Start**. To turn off the effects for the current session, press **Ctrl+Alt+B**.
+
+You can open **`START-HERE.txt`** in the extracted folder for the same quick start. If Windows hides file extensions, `Preview.cmd` may appear as **Preview**.
 
 ## Change the intro language
 
@@ -30,10 +28,12 @@ To carry your choice to another PC, copy `intro-settings.json` into the new laun
 
 ## Use your own MP4
 
-1. Make a copy of `assets\goku-loop.mp4` and `assets\goku-loop.json` if you want to keep the current pair.
-2. Name the replacement video `goku-loop.mp4` and put it in `assets`. If Windows hides file extensions, turn on **View → Show → File name extensions** in File Explorer so you can check the exact name.
-3. Open `assets\goku-loop.json` in Notepad and adjust the settings below. Save it as JSON. Choose a sharp frame with visible outlines, especially if the video begins with a fade from black.
-4. Select **Replay intro** in the browser preview or quit and relaunch ChatGPT to load the new files. The video fills the window and may crop at the edges, depending on your screen and video aspect ratios.
+1. Open the **assets** folder. Copy your H.264 MP4 there and name it **`goku-loop.mp4`**. If Windows hides file endings, select **View → Show → File name extensions** in File Explorer to check the exact name.
+2. Select **Replay intro** in the preview, or quit ChatGPT and start it again with the launcher. Your MP4 takes priority. To go back to the sample wallpaper, move your `goku-loop.mp4` out of **assets**.
+
+### Optional sketch settings
+
+Open `assets\goku-loop.json` in Notepad to adjust the sketch. Choose a sharp frame with visible outlines, especially if the video begins with a fade from black. The video fills the window and may crop at the edges.
 
 | Setting | Accepted value | What it changes |
 | --- | --- | --- |
@@ -59,14 +59,15 @@ Keep a separate MP4 and JSON pair for each wallpaper if you want different style
 
 | Symptom | What to check |
 | --- | --- |
-| The preview opens but only the intro plays | Check that the MP4 is at `assets\goku-loop.mp4`. If it is present, try an H.264 MP4 and use **Replay intro**. |
+| The preview opens but only the intro plays | Extract the entire ZIP to restore the sample wallpaper. If you added a personal video, check its name and format. Move it out of **assets** and select **Replay intro** to try the sample again. |
 | The launcher says ChatGPT is already running | Save your work, quit the app completely, then start it again with `Start-ChatGPT.cmd`. |
 | The app opens but the effects never appear | Keep the main ChatGPT window visible during startup. Check the last message in the launcher console or the end of `launcher.log` in the launcher folder. |
 | The drawing is sparse or the first frame is black | Increase `frameTime` to a frame with visible detail, then replay the preview. Try a higher `strokeDensity` if the sketch still has too few lines. |
 | The wallpaper looks frozen | Check whether Windows is using reduced motion. The launcher honors that setting by skipping the intro and pausing the wallpaper. |
 | The sweep or wallpaper stutters | Try a lower-resolution H.264 MP4 or a 30 fps encode. Replay in the browser first, then check how it runs in the desktop app. |
 | The browser works but a pane stays opaque in the desktop app | Compare the app build on the two PCs. Desktop updates can change the layout markers used by the launcher. |
-| The desktop shortcut stops working after you move the folder | Move the folder back to its original path, restore the shortcut, then run `Install-Desktop-Icon.cmd` from the new permanent location. |
+| You deleted the desktop shortcut by accident | Run `Install-Desktop-Icon.cmd` again from the same launcher folder. |
+| The desktop shortcut stops working after you move the folder | Run `Restore-Desktop-Icon.cmd` from the moved folder to restore the original shortcut, then run `Install-Desktop-Icon.cmd` from the new permanent location. |
 
 To check which desktop package is installed, run this read-only command in PowerShell:
 
@@ -97,3 +98,5 @@ The browser preview allows you to verify the intro, sketch, color reveal, silent
 ## Credits
 
 ChatGPT Live is an unofficial appearance customization. The ChatGPT name and logo belong to OpenAI. The intro and sketch effects draw from Antigravity Custom Theme Mod, and the launcher is based on Goku Startup. [Antigravity Custom Theme Mod](https://github.com/furinamikuvn/antigravity-custom-theme-mod) · [Goku Startup](https://github.com/Cyrus-0704/codex-goku-startup-animation) · [Intro license notice](LICENSE.boot-hud.txt)
+
+The included mountain wallpaper was generated for this project.

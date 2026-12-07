@@ -1,0 +1,34 @@
+CHATGPT LIVE FOR WINDOWS
+
+Before you start, open ChatGPT Desktop from Microsoft Store and sign in once.
+If the launcher is still in a ZIP, right-click the ZIP and choose Extract All.
+Keep the extracted folder in Documents or another place you plan to keep it.
+
+1. Try it in your browser
+   Double-click Preview.cmd. Click Grant Access, then Confirm Identity.
+   These buttons advance the animation. Esc skips the intro.
+   The mountain wallpaper is included. Close the preview when finished.
+
+2. Try it in ChatGPT
+   Save anything you are typing and quit ChatGPT completely.
+   Double-click Start-ChatGPT.cmd, keep the app visible, and wait for the intro.
+
+3. Add a desktop shortcut, if you want one
+   After step 2 works, double-click Install-Desktop-Icon.cmd.
+   Use the ChatGPT desktop icon from then on. Keep the folder in the same place.
+
+Change the intro language
+   Double-click Set-Intro-Language.cmd. Enter 1 for English or 2 for Vietnamese.
+   Replay the preview or quit ChatGPT and start it again through the launcher.
+
+Use your own wallpaper
+   Put an H.264 MP4 in the assets folder and name it goku-loop.mp4.
+   Replay the intro to load it. Move that file out to use the sample again.
+
+Undo
+   Press Ctrl+Alt+B in ChatGPT to remove the effects for this session.
+   Run Restore-Desktop-Icon.cmd to undo the desktop shortcut change.
+   Quit ChatGPT, then open it normally from Start.
+
+More help
+   https://github.com/yd5gwywtwk-lgtm/chatgpt-live-windows#troubleshooting
