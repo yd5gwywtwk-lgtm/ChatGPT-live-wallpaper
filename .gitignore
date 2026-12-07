@@ -1,4 +1,5 @@
 local-state/
+/intro-settings.json
 session.json
 session.json.tmp
 *.log

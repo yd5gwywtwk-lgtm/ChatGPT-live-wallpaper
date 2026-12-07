@@ -1,6 +1,6 @@
 # ChatGPT Live for Windows
 
-ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent startup animation and a full-window video wallpaper. The wallpaper is drawn as an outline, fills with color, and then loops silently. The message composer uses a translucent blur, while the wallpaper behind the conversation stays sharp.
+ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent startup animation in English or Vietnamese and a full-window video wallpaper. The wallpaper is drawn as an outline, fills with color, and then loops silently. The message composer uses a translucent blur, while the wallpaper behind the conversation stays sharp.
 
 ## Requirements
 
@@ -10,13 +10,23 @@ ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent s
 
 ## Install on another Windows PC
 
-1. **Download the Windows ZIP.** Use `ChatGPT-Live-Windows-English.zip` when the English release is available under [Releases](../../releases). To use the source directly, choose **Code → Download ZIP**, then add your video as described below. This is a private repository, so sign in to GitHub with an account that has access.
+1. **Download the launcher.** Choose **Code → Download ZIP** on GitHub and add a video as described below. A packaged Windows ZIP, when available under [Releases](../../releases), includes an example video. This is a private repository, so sign in to GitHub with an account that has access.
 2. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and select **Extract All**. Keep the extracted launcher folder somewhere permanent, such as `Documents\ChatGPT-Live`. Open that folder and check that you can see `Preview.cmd`, `Start-ChatGPT.cmd`, and the `assets` folder.
 3. **Preview the effect.** Double-click `Preview.cmd`. In the browser, follow **Continue → Start Reveal**, then wait for the logo and wallpaper reveal to finish. Open **Long conversation** to see the wallpaper behind the text and check the composer’s blur. **Replay intro** starts the preview again. Close the preview console to stop its local server.
 4. **Try the real app.** Save any draft and quit ChatGPT completely. If closing the window leaves it running, use **Quit** from the app menu or tray when available. Double-click `Start-ChatGPT.cmd`, then leave the ChatGPT window visible while the launcher connects. After **Continue → Start Reveal**, open a conversation and check the wallpaper, playback, and composer.
 5. **Add the desktop shortcut.** Once the real app works on that PC, double-click `Install-Desktop-Icon.cmd`. The installer backs up an existing desktop `ChatGPT.lnk` when present and creates a shortcut to this launcher. On later launches, quit ChatGPT completely first and use **ChatGPT** on the desktop. Keep the launcher folder at its original path because the shortcut points to it.
 
 `Enter` and `Space` work on the intro screens. Press `Esc` or select **Skip** to go straight to the wallpaper. The preview is a local mock conversation. Its message field is only for checking readability.
+
+## Change the intro language
+
+1. Double-click **`Set-Intro-Language.cmd`** in the launcher folder. The menu shows the current selection. English is the default.
+2. Enter **1** for English or **2** for Vietnamese, then press Enter. The launcher saves the selection in `intro-settings.json` in the same folder. Press Enter without a number to leave it as it is.
+3. If the browser preview is open, select **Replay intro**. For the desktop app, save any draft, quit ChatGPT completely, and reopen it with `Start-ChatGPT.cmd` or the installed shortcut. The intro uses the saved choice.
+
+The setting applies to the intro in both the preview and ChatGPT Desktop. The preview's sample chat, the launcher messages, and this documentation use English. The ChatGPT app itself uses its own language setting.
+
+To carry your choice to another PC, copy `intro-settings.json` into the new launcher folder or run the menu again there. For manual configuration, use `{"language":"en"}` or `{"language":"vi"}` in that file. If the file is missing or invalid, the intro uses English.
 
 ## Use your own MP4
 

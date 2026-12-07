@@ -219,7 +219,7 @@ globalThis.installGokuStartup = async function (options = {}) {
     syncWallpaper();
     try {
       releaseBoot = globalThis.mountCodexBootHud({
-        root:introShadow, assets:options.bootAssets, onComplete:finishIntro,
+        root:introShadow, assets:options.bootAssets, language:options.introLanguage, onComplete:finishIntro,
         onReady:() => { introReady = true; prepareDuringIntro(); },
       });
       intro.focus({preventScroll:true});

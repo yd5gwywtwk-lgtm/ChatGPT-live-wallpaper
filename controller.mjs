@@ -8,6 +8,7 @@ import {createServer} from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
 import {isMain,session} from './cdp.mjs';
 import {bootAssetFiles} from './boot-hud-assets.mjs';
+import {introSettingsFile,parseIntroLanguage} from './intro-settings.mjs';
 const root=dirname(fileURLToPath(import.meta.url)),run=promisify(execFile),argv=process.argv.slice(2);
 const stateFile=resolve(argv.find(x=>x.startsWith('--state='))?.slice(8)||join(root,'session.json'));
 const port=Number(argv[0]),pid=Number(argv[1]),exe=argv[2];
@@ -19,7 +20,7 @@ if(argv.includes('--restore')){
  if(!r.ok)throw Error('Restore failed');console.log(await r.text());process.exit(0);
 }
 if(!validPort(port)||!Number.isInteger(pid)||pid<1||!exe)throw Error('Invalid launch state');
-const [bootSource,revealSource,rendererSource,wallpaper,revealSettings]=await Promise.all([
+const [bootSource,revealSource,rendererSource,wallpaper,revealSettings,introLanguage]=await Promise.all([
  readFile(join(root,'boot-hud.js'),'utf8'),
  readFile(join(root,'wallpaper-reveal.js'),'utf8'),
  readFile(join(root,'renderer.js'),'utf8'),
@@ -33,6 +34,12 @@ const [bootSource,revealSource,rendererSource,wallpaper,revealSettings]=await Pr
    if(error.code!=='ENOENT')console.warn('Cannot read assets/goku-loop.json; using default sketch settings:',error.message);
    return undefined;
   }),
+ readFile(join(root,introSettingsFile),'utf8')
+  .then(parseIntroLanguage)
+  .catch(error=>{
+   if(error.code!=='ENOENT')console.warn('Cannot read intro-settings.json; using English:',error.message);
+   return 'en';
+  }),
 ]);
 const source=[bootSource,revealSource,rendererSource].join('\n');
 const bootAssets=Object.fromEntries(await Promise.all(Object.entries(bootAssetFiles).map(async ([key,[file,type]])=>{
@@ -41,7 +48,7 @@ const bootAssets=Object.fromEntries(await Promise.all(Object.entries(bootAssetFi
 })));
 const videoBase64=wallpaper?.toString('base64');
 const id=randomUUID(),token=randomBytes(24).toString('hex'),clients=new Map(),seenWindows=new Set();let stopping=false,stopPromise,server,installedOnce=false,lastVerified=0;
-const config={sessionId:id,managed:true,intro:false,videoBase64,bootAssets,revealSettings};
+const config={sessionId:id,managed:true,intro:false,videoBase64,bootAssets,revealSettings,introLanguage};
 const makeBootstrap=intro=>`(()=>{if(location.protocol!=='app:'||location.hostname!=='-'||location.pathname!=='/index.html'||window.top!==window)return;if((window.__gokuBootstrapLoading&&window.__gokuBootstrapSession===${JSON.stringify(id)})||window.__gokuStartup?.sessionId===${JSON.stringify(id)}||(window.__gokuWallpaperDisabled&&window.__gokuWallpaperSessionId===${JSON.stringify(id)}))return;window.__gokuBootstrapSession=${JSON.stringify(id)};window.__gokuBootstrapLoading=true;(async()=>{if(!document.body)await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));if(document.hidden)await new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r();}};document.addEventListener('visibilitychange',f);});if(window.__gokuBootstrapSession!==${JSON.stringify(id)}||(window.__gokuWallpaperDisabled&&window.__gokuWallpaperSessionId===${JSON.stringify(id)}))return;${source}\n await installGokuStartup(${JSON.stringify({...config,intro})});})().catch(e=>{if(window.__gokuBootstrapSession===${JSON.stringify(id)}){window.__gokuBootstrapError=String(e);window.__gokuWallpaperDisabled=true;window.__gokuWallpaperSessionId=${JSON.stringify(id)};}}).finally(()=>{if(window.__gokuBootstrapSession===${JSON.stringify(id)})window.__gokuBootstrapLoading=false;});})()`;
 const bootstrap=makeBootstrap(false),initialBootstrap=makeBootstrap(true);
 async function verify(){await run('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',join(root,'Verify-Port.ps1'),'-Port',String(port),'-AppPid',String(pid),'-ExpectedPath',exe],{windowsHide:true,timeout:8000});lastVerified=Date.now();}
