@@ -2,15 +2,15 @@
 $ErrorActionPreference='Stop'
 try {
  $package=Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
- if(-not $package) { throw '未找到官方 Codex / ChatGPT 商店应用。' }
+ if(-not $package) { throw 'ChatGPT Desktop from Microsoft Store was not found for this Windows account.' }
  $exe=Join-Path $package.InstallLocation 'app/ChatGPT.exe'
  $node=Join-Path $package.InstallLocation 'app/resources/cua_node/bin/node.exe'
- if(-not (Test-Path -LiteralPath $node)) { throw '当前版本缺少所需的内置 Node 运行时。' }
+ if(-not (Test-Path -LiteralPath $node)) { throw 'This ChatGPT Desktop version is missing the bundled Node.js runtime required by the launcher.' }
  $sessionPath=Join-Path $PSScriptRoot 'session.json'
  if($CheckOnly) { [pscustomobject]@{Package=$package.PackageFullName;Executable=$exe;Runtime=$node;PrerequisitesFound=$true;ColdLaunchVerified=$false} | ConvertTo-Json; exit 0 }
  if($AttachPort -gt 0 -and $AttachPid -gt 0) { $port=$AttachPort; $appProcess=$AttachPid }
  elseif($Restore) {
-  if(-not (Test-Path -LiteralPath $sessionPath)) { throw '没有可恢复的启动会话。也可在应用里按 Ctrl+Alt+B。' }
+  if(-not (Test-Path -LiteralPath $sessionPath)) { throw 'No active launcher session was found. If the effects are still visible, press Ctrl+Alt+B in ChatGPT.' }
   $state=Get-Content -LiteralPath $sessionPath -Raw | ConvertFrom-Json
   $port=[int]$state.port; $appProcess=[int]$state.pid
  } else {
@@ -29,12 +29,12 @@ try {
   })
   if($attachable.Count -gt 1) {
    $attachable=@($attachable | Where-Object HasWindow)
-   if($attachable.Count -ne 1) { throw 'Có nhiều cửa sổ ChatGPT phù hợp. Hãy lưu công việc, thoát các cửa sổ rồi mở lại từ shortcut.' }
+   if($attachable.Count -ne 1) { throw 'Several ChatGPT instances are open. Save your work, quit ChatGPT completely, then open Start-ChatGPT.cmd again.' }
   }
   if($attachable.Count -eq 1) {
    $port=$attachable[0].Port; $appProcess=$attachable[0].AppPid
   } elseif($existing.Count) {
-   throw 'ChatGPT đang mở ở chế độ thường. Hãy lưu công việc, chọn thoát hẳn ChatGPT rồi mở lại từ shortcut.'
+   throw 'ChatGPT is already running in its normal mode. Save your work, quit ChatGPT completely, then open Start-ChatGPT.cmd again.'
   }
   else {
   $listener=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$listener.Start();$port=$listener.LocalEndpoint.Port;$listener.Stop()
@@ -57,11 +57,11 @@ public static class StoreLauncher {
  & $node @arguments 2>&1 | ForEach-Object { $line=$_.ToString(); $line | Add-Content -LiteralPath (Join-Path $PSScriptRoot 'launcher.log') -Encoding UTF8; if($Console){Write-Host $line} }
  $resultCode=$LASTEXITCODE
  $ErrorActionPreference='Stop'
- if($resultCode -ne 0) { throw '接入未完成，官方应用仍可使用。请完全退出后从原图标重新打开，结束本次调试启动。详细原因见 launcher.log。' }
+ if($resultCode -ne 0) { throw 'The launcher could not apply the effects. See launcher.log in the launcher folder. To use ChatGPT normally, quit it completely and reopen it from Start.' }
 } catch {
  $message=$_.Exception.Message
  $message | Add-Content -LiteralPath (Join-Path $PSScriptRoot 'launcher.log') -Encoding UTF8
  if($Console) { Write-Error $message }
- else { Add-Type -AssemblyName PresentationFramework; [void][Windows.MessageBox]::Show($message,'Chat GPT · 悟空开屏') }
+ else { Add-Type -AssemblyName PresentationFramework; [void][Windows.MessageBox]::Show($message,'ChatGPT Live') }
  exit 1
 }

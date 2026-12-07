@@ -1,48 +1,89 @@
-# ChatGPT Live cho Windows
+# ChatGPT Live for Windows
 
-Launcher tùy biến giao diện cho ChatGPT Desktop trên Windows. Intro dùng biểu tượng ChatGPT và chạy tắt tiếng. Sau intro, nền trải toàn cửa sổ, vẽ nét rồi lên màu và phát MP4 lặp. Video hiển thị rõ phía sau tin nhắn. Ô nhập ở cuối cửa sổ có nền mờ trong suốt.
+ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent startup animation and a full-window video wallpaper. The wallpaper is drawn as an outline, fills with color, and then loops silently. The message composer uses a translucent blur, while the wallpaper behind the conversation stays sharp.
 
-## Tải về
+## Requirements
 
-- **Cài trên máy khác** — Tải `ChatGPT-Live-Windows.zip` trong [Releases](../../releases), giải nén rồi mở thư mục `ChatGPT-Live`. Gói gồm các tệp chạy, MP4 cùng cấu hình nét vẽ và `HUONG-DAN.md`.
-- **Lấy mã nguồn** — Chọn **Code → Download ZIP**, hoặc clone repo. Nếu dùng bản mã nguồn, chép MP4 H.264 bạn muốn dùng vào `assets/goku-loop.mp4`. Intro có thể xem trước khi thêm MP4.
+- A Windows PC with **ChatGPT Desktop by OpenAI** installed from Microsoft Store. Open the app and sign in on that PC first. [Get ChatGPT Desktop](https://apps.microsoft.com/detail/9PLM9XGG6VKS)
+- The launcher looks for the Windows package `OpenAI.Codex` and uses the Node.js runtime bundled with it. The project has no npm dependencies.
+- An H.264 MP4 for the animated wallpaper. The Windows ZIP includes an example video and matching sketch settings. If you download just the source, supply your own MP4.
 
-## Thử và tạo shortcut
+## Install on another Windows PC
 
-1. Cài phiên bản **ChatGPT Desktop của OpenAI** có ChatGPT và Codex rồi mở ứng dụng để đăng nhập. Launcher tìm gói `OpenAI.Codex` và dùng Node.js đi kèm gói. [Microsoft Store](https://apps.microsoft.com/detail/9PLM9XGG6VKS)
-2. Giữ thư mục launcher ở một vị trí cố định, ví dụ `Documents\ChatGPT-Live`. Chạy **`Preview.cmd`** để xem thử trong trình duyệt. Đóng cửa sổ dòng lệnh của trình xem trước để dừng máy chủ xem thử.
-3. Lưu bản nháp và **thoát hẳn ChatGPT**. Chạy **`Start-ChatGPT.cmd`**, đưa cửa sổ ChatGPT ra trước và chờ intro hoàn tất. Kiểm tra nền video và ô nhập trong một cuộc trò chuyện.
-4. Khi đã kiểm tra ứng dụng trên máy đích, chạy **`Install-Desktop-Icon.cmd`**. Lần sau dùng shortcut **ChatGPT** trên Desktop. Shortcut trỏ tới thư mục launcher hiện tại.
+1. **Download the Windows ZIP.** Use `ChatGPT-Live-Windows-English.zip` when the English release is available under [Releases](../../releases). To use the source directly, choose **Code → Download ZIP**, then add your video as described below. This is a private repository, so sign in to GitHub with an account that has access.
+2. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and select **Extract All**. Keep the extracted launcher folder somewhere permanent, such as `Documents\ChatGPT-Live`. Open that folder and check that you can see `Preview.cmd`, `Start-ChatGPT.cmd`, and the `assets` folder.
+3. **Preview the effect.** Double-click `Preview.cmd`. In the browser, follow **Continue → Start Reveal**, then wait for the logo and wallpaper reveal to finish. Open **Long conversation** to see the wallpaper behind the text and check the composer’s blur. **Replay intro** starts the preview again. Close the preview console to stop its local server.
+4. **Try the real app.** Save any draft and quit ChatGPT completely. If closing the window leaves it running, use **Quit** from the app menu or tray when available. Double-click `Start-ChatGPT.cmd`, then leave the ChatGPT window visible while the launcher connects. After **Continue → Start Reveal**, open a conversation and check the wallpaper, playback, and composer.
+5. **Add the desktop shortcut.** Once the real app works on that PC, double-click `Install-Desktop-Icon.cmd`. The installer backs up an existing desktop `ChatGPT.lnk` when present and creates a shortcut to this launcher. On later launches, quit ChatGPT completely first and use **ChatGPT** on the desktop. Keep the launcher folder at its original path because the shortcut points to it.
 
-Nếu cửa sổ vẫn chưa nhận hiệu ứng, hãy kiểm tra tên tệp MP4, mở ChatGPT qua `Start-ChatGPT.cmd` sau khi thoát hẳn ứng dụng, và đọc thông báo trong cửa sổ dòng lệnh của launcher.
+`Enter` and `Space` work on the intro screens. Press `Esc` or select **Skip** to go straight to the wallpaper. The preview is a local mock conversation. Its message field is only for checking readability.
 
-## Đổi video và nét vẽ
+## Use your own MP4
 
-Đặt MP4 H.264 vào `assets/goku-loop.mp4`. Sửa `assets/goku-loop.json` bằng trình soạn thảo văn bản để điều chỉnh nét cho từng video. Có thể lưu riêng một cặp MP4 và JSON cho mỗi video, rồi chép đè cặp muốn dùng vào `assets`. Khởi chạy lại để đọc cấu hình mới.
+1. Make a copy of `assets\goku-loop.mp4` and `assets\goku-loop.json` if you want to keep the current pair.
+2. Name the replacement video `goku-loop.mp4` and put it in `assets`. If Windows hides file extensions, turn on **View → Show → File name extensions** in File Explorer so you can check the exact name.
+3. Open `assets\goku-loop.json` in Notepad and adjust the settings below. Save it as JSON. Choose a sharp frame with visible outlines, especially if the video begins with a fade from black.
+4. Select **Replay intro** in the browser preview or quit and relaunch ChatGPT to load the new files. The video fills the window and may crop at the edges, depending on your screen and video aspect ratios.
 
-| Trường | Giá trị |
+| Setting | Accepted value | What it changes |
+| --- | --- | --- |
+| `strokeColor` | Six-digit hex color, such as `#E8EFFC` | Color of the drawn lines |
+| `strokeWidth` | Number from `0.5` to `3` | Line thickness |
+| `strokeDensity` | Number from `0.2` to `1.5` | How much detail the sketch includes |
+| `frameTime` | Non-negative time in seconds | Video frame used to draw the sketch |
+
+Example settings for a pale sketch sampled 1.5 seconds into the video.
+
+```json
+{
+  "strokeColor": "#E8EFFC",
+  "strokeWidth": 1,
+  "strokeDensity": 1,
+  "frameTime": 1.5
+}
+```
+
+Keep a separate MP4 and JSON pair for each wallpaper if you want different styles. Missing or invalid JSON uses the default sketch settings. A very dark or low-detail frame may produce little or no outline.
+
+## Troubleshooting
+
+| Symptom | What to check |
 | --- | --- |
-| `strokeColor` | Mã hex sáu ký tự, ví dụ `#E8EFFC` |
-| `strokeWidth` | Hệ số độ dày từ `0.5` đến `3` |
-| `strokeDensity` | Mật độ từ `0.2` đến `1.5` |
-| `frameTime` | Vị trí lấy khung hình tính bằng giây. Chọn đoạn có hình rõ nếu phần đầu video tối. |
+| The preview opens but only the intro plays | Check that the MP4 is at `assets\goku-loop.mp4`. If it is present, try an H.264 MP4 and use **Replay intro**. |
+| The launcher says ChatGPT is already running | Save your work, quit the app completely, then start it again with `Start-ChatGPT.cmd`. |
+| The app opens but the effects never appear | Keep the main ChatGPT window visible during startup. Check the last message in the launcher console or the end of `launcher.log` in the launcher folder. |
+| The drawing is sparse or the first frame is black | Increase `frameTime` to a frame with visible detail, then replay the preview. Try a higher `strokeDensity` if the sketch still has too few lines. |
+| The wallpaper looks frozen | Check whether Windows is using reduced motion. The launcher honors that setting by skipping the intro and pausing the wallpaper. |
+| The sweep or wallpaper stutters | Try a lower-resolution H.264 MP4 or a 30 fps encode. Replay in the browser first, then check how it runs in the desktop app. |
+| The browser works but a pane stays opaque in the desktop app | Compare the app build on the two PCs. Desktop updates can change the layout markers used by the launcher. |
+| The desktop shortcut stops working after you move the folder | Move the folder back to its original path, restore the shortcut, then run `Install-Desktop-Icon.cmd` from the new permanent location. |
 
-## Hoàn tác
+To check which desktop package is installed, run this read-only command in PowerShell:
 
-| Thao tác | Tác dụng |
+```powershell
+Get-AppxPackage -Name OpenAI.Codex | Select-Object Name, Version, Architecture
+```
+
+## Turn off the effects or remove the launcher
+
+1. Press `Ctrl+Alt+B` in ChatGPT or double-click `Restore.cmd` to remove the effects from the current session.
+2. Run `Restore-Desktop-Icon.cmd` if you installed the launcher’s desktop shortcut. If the shortcut has since been changed, the tool preserves the backup in `local-state`.
+3. Quit ChatGPT completely and open it normally from Start. This also closes the local debugging session.
+4. Once the shortcut and normal startup are restored, you can remove the extracted launcher folder.
+
+## Source and verification
+
+| Files | Purpose |
 | --- | --- |
-| `Esc` trong intro | Bỏ qua intro |
-| `Ctrl+Alt+B` trong ứng dụng hoặc `Restore.cmd` | Gỡ hiệu ứng của phiên đang mở |
-| `Restore-Desktop-Icon.cmd` | Hoàn tác shortcut trên Desktop bằng bản sao lưu được tạo trên máy đó |
+| `Launch.ps1`, `Verify-Port.ps1`, `controller.mjs`, `cdp.mjs` | Find the Windows app, verify its local debugging endpoint, and apply the effects to the main window. |
+| `boot-hud.js`, `renderer.js`, `wallpaper-reveal.js` | Render the intro, draw and color the wallpaper, play the video, and style the composer. |
+| `Preview.cmd`, `preview-server.mjs`, `index.html`, `preview.js`, `preview.css` | Run the local browser preview. |
+| `Desktop-Shortcut.ps1`, `Install-Desktop-Icon.cmd`, `Restore-Desktop-Icon.cmd` | Install and restore the local shortcut. |
 
-Để trở về phiên ChatGPT thông thường, hoàn tác shortcut, thoát hẳn ứng dụng rồi mở lại từ Start.
+The launcher connects over `127.0.0.1` and verifies the Windows account and app process that own the listener. It leaves the installed app package intact. User data stays on the original machine. Keep the generated `session.json`, `launcher.log`, and `local-state` files local when moving the project to another PC.
 
-## Mã nguồn và kiểm thử
+The browser preview allows you to verify the intro, sketch, color reveal, silent playback, chat switching, and composer styling. The integration has been developed against the Windows x64 package `26.1201.5006.0`. The preview does not exercise the desktop startup path, so test the real app before installing its shortcut on each PC.
 
-- `Launch.ps1`, `controller.mjs`, `Verify-Port.ps1`, `cdp.mjs` phụ trách khởi chạy và kết nối với cửa sổ ứng dụng. Launcher dùng cổng gỡ lỗi chỉ lắng nghe trên `127.0.0.1`, xác minh tiến trình và tài khoản Windows trước khi kết nối.
-- `boot-hud.js`, `renderer.js`, `wallpaper-reveal.js` điều khiển intro, lớp nền và hiệu ứng vẽ nét. `preview-server.mjs`, `preview.js`, `preview.css` và `index.html` tạo bản mô phỏng để thử trong trình duyệt.
-- Bản phát hành đã được giải nén và kiểm tra trong sandbox Microsoft Edge với đúng video đi kèm. Kiểm tra bao gồm intro tắt tiếng, nét vẽ, lên màu, phát lặp, chuyển cuộc trò chuyện, ô nhập mờ và hoàn tác. Video của lần kiểm tra nằm cùng gói ZIP trong [Releases](../../releases). Khả năng hoạt động trong ứng dụng thật phụ thuộc phiên bản ChatGPT Desktop trên máy đích.
+## Credits
 
-## Nguồn tham khảo
-
-Đây là tùy biến cá nhân cho ChatGPT Desktop. Biểu tượng ChatGPT thuộc OpenAI. Intro và hiệu ứng vẽ nền có phần dựa trên Antigravity Custom Theme Mod. Launcher dựa trên Goku Startup. [Antigravity Custom Theme Mod](https://github.com/furinamikuvn/antigravity-custom-theme-mod) · [Goku Startup](https://github.com/Cyrus-0704/codex-goku-startup-animation) · [Giấy phép phần intro](LICENSE.boot-hud.txt)
+ChatGPT Live is an unofficial appearance customization. The ChatGPT name and logo belong to OpenAI. The intro and sketch effects draw from Antigravity Custom Theme Mod, and the launcher is based on Goku Startup. [Antigravity Custom Theme Mod](https://github.com/furinamikuvn/antigravity-custom-theme-mod) · [Goku Startup](https://github.com/Cyrus-0704/codex-goku-startup-animation) · [Intro license notice](LICENSE.boot-hud.txt)

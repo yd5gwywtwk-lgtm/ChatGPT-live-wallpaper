@@ -256,7 +256,7 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
 
     const overlay = document.createElement('section');
     overlay.id = 'chatgpt-boot-overlay';
-    overlay.setAttribute('aria-label', 'Khởi động ChatGPT');
+    overlay.setAttribute('aria-label', 'ChatGPT startup animation');
     overlay.innerHTML = `
       <div class="chatgpt-boot-starfield"></div>
       <div class="chatgpt-boot-vignette"></div>
@@ -266,9 +266,9 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
       <header class="chatgpt-boot-header">
         <div class="chatgpt-boot-brand">
           <strong>ChatGPT</strong>
-          <span class="sub-line">KHỞI ĐỘNG</span>
+          <span class="sub-line">STARTUP</span>
           <div class="chatgpt-boot-rev">
-            <span class="blue-rev" id="chatgpt-hud-clock">THỜI GIAN 00:00:00</span>
+            <span class="blue-rev" id="chatgpt-hud-clock">ELAPSED 00:00:00</span>
           </div>
         </div>
         <button class="chatgpt-boot-skip" id="chatgpt-boot-skip" type="button">SKIP ▸</button>
@@ -278,35 +278,35 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
         <div class="chatgpt-boot-stage active" id="chatgpt-stage-0">
           <svg class="chatgpt-splash-logo" id="chatgpt-splash-logo" viewBox="0 0 180 180" aria-hidden="true"><use href="#chatgpt-boot-logo" fill="#fff" /></svg>
           <div class="chatgpt-splash-wordmark">ChatGPT</div>
-          <div class="chatgpt-splash-caption">ĐANG KHỞI ĐỘNG</div>
+          <div class="chatgpt-splash-caption">STARTING UP</div>
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-1">
-          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">YÊU CẦU QUYỀN TRUY CẬP</span></div>
-          <div class="chatgpt-hud-subtitle" data-stagger="14">ACCESS PERMISSION REQUIRED</div>
+          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">STARTUP SEQUENCE</span></div>
+          <div class="chatgpt-hud-subtitle" data-stagger="14">CHATGPT LIVE INTRO</div>
           <button class="chatgpt-hud-btn" id="chatgpt-btn-grant" type="button">
-            <span>CẤP QUYỀN &nbsp; GRANT ACCESS</span>
+            <span>CONTINUE</span>
           </button>
-          <div class="chatgpt-hud-hint">Nhấn Enter / Space hoặc bấm nút để tiếp tục</div>
+          <div class="chatgpt-hud-hint">Press Enter or Space to continue</div>
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-2">
-          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">XÁC MINH DANH TÍNH</span></div>
-          <div class="chatgpt-hud-subtitle" data-stagger="14">IDENTITY VERIFICATION</div>
+          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" data-stagger="26">WALLPAPER REVEAL</span></div>
+          <div class="chatgpt-hud-subtitle" data-stagger="14">READY TO START</div>
           <div class="chatgpt-id-table">
-            <div class="chatgpt-id-row"><span>ỨNG DỤNG / APP</span><span>ChatGPT</span></div>
-            <div class="chatgpt-id-row"><span>CHẾ ĐỘ / MODE</span><span>INTRO</span></div>
-            <div class="chatgpt-id-row"><span>TRẠNG THÁI / STATUS</span><span>CHỜ XÁC NHẬN</span></div>
+            <div class="chatgpt-id-row"><span>APP</span><span>ChatGPT</span></div>
+            <div class="chatgpt-id-row"><span>MODE</span><span>INTRO</span></div>
+            <div class="chatgpt-id-row"><span>STATUS</span><span>READY</span></div>
           </div>
           <button class="chatgpt-hud-btn" id="chatgpt-btn-confirm" type="button">
-            <span>XÁC NHẬN &nbsp; CONFIRM IDENTITY</span>
+            <span>START REVEAL</span>
           </button>
-          <div class="chatgpt-hud-hint">Nhấn Enter / Space hoặc bấm nút để xác nhận</div>
+          <div class="chatgpt-hud-hint">Press Enter or Space to start</div>
         </div>
 
         <div class="chatgpt-boot-stage" id="chatgpt-stage-morph">
-          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" id="chatgpt-morph-title" data-stagger="16">ĐANG TIẾP NHẬN YÊU CẦU</span></div>
-          <div class="chatgpt-hud-subtitle" id="chatgpt-morph-sub" data-stagger="10" style="margin-bottom:10px">ACCESS REQUEST RECEIVED</div>
+          <div style="margin-bottom:6px"><span class="chatgpt-hud-title" id="chatgpt-morph-title" data-stagger="16">DRAWING THE LOGO</span></div>
+          <div class="chatgpt-hud-subtitle" id="chatgpt-morph-sub" data-stagger="10" style="margin-bottom:10px">TRACING THE OUTLINE</div>
           <div class="chatgpt-icon-morph-box">
             <svg class="chatgpt-icon-outline-svg" id="chatgpt-icon-outline-svg" viewBox="0 0 180 180" aria-hidden="true">
               <defs>
@@ -336,8 +336,8 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
               <div class="chatgpt-orbit-dot w" style="bottom:24%;right:28%"></div>
             </div>
             <div>
-              <div class="chatgpt-hud-title" data-stagger="24" style="font-size:17px;letter-spacing:0.1em;margin-bottom:6px">HOÀN TẤT · ĐÃ XÁC THỰC</div>
-              <div class="chatgpt-hud-subtitle" data-stagger="14" style="margin-bottom:0;font-size:9px;letter-spacing:0.24em">READ COMPLETE · VERIFIED</div>
+              <div class="chatgpt-hud-title" data-stagger="24" style="font-size:17px;letter-spacing:0.1em;margin-bottom:6px">REVEAL COMPLETE</div>
+              <div class="chatgpt-hud-subtitle" data-stagger="14" style="margin-bottom:0;font-size:9px;letter-spacing:0.24em">OPENING THE CHAT WINDOW</div>
             </div>
           </div>
         </div>
@@ -348,7 +348,7 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
           <div class="chatgpt-welcome-flare-wrap chatgpt-welcome-reveal" style="animation-delay:360ms">
             <svg viewBox="0 0 180 180" aria-hidden="true"><use href="#chatgpt-boot-logo" fill="#fff" /></svg>
           </div>
-          <div class="chatgpt-hud-hint chatgpt-welcome-reveal" style="color:#a1a1aa;letter-spacing:0.2em;animation-delay:540ms">PHIÊN ĐÃ SẴN SÀNG</div>
+          <div class="chatgpt-hud-hint chatgpt-welcome-reveal" style="color:#a1a1aa;letter-spacing:0.2em;animation-delay:540ms">SESSION READY</div>
         </div>
       </div>
 
@@ -357,10 +357,10 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
       <footer class="chatgpt-boot-footer">
         <div style="display:flex;align-items:center">
           <div class="chatgpt-eq-bars"><span></span><span></span><span></span></div>
-          <span id="chatgpt-boot-step-label">[ 01 / 06 ] AUTHORIZATION</span>
+          <span id="chatgpt-boot-step-label">[ 01 / 06 ] STARTUP</span>
         </div>
-        <span id="chatgpt-boot-status-bottom">AWAITING OPERATOR CONSENT</span>
-        <span>ESC ĐỂ BỎ QUA</span>
+        <span id="chatgpt-boot-status-bottom">READY TO CONTINUE</span>
+        <span>ESC TO SKIP</span>
         <div class="chatgpt-bottom-progress-track">
           <div class="chatgpt-bottom-progress-bar" id="chatgpt-bottom-progress"></div>
         </div>
@@ -457,12 +457,12 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
         }
       }
       const meta = [
-        ['[ 00 / 06 ] INITIALIZING', 'LOADING KERNEL...', 10],
-        ['[ 01 / 06 ] AUTHORIZATION', 'AWAITING OPERATOR CONSENT', 24],
-        ['[ 02 / 06 ] IDENTITY CHECK', 'CHỜ XÁC NHẬN', 42],
-        ['[ 03 / 06 ] ACCESS VECTOR', 'SYNCHRONIZING NEURAL CORE', 58],
-        ['[ 04 / 06 ] PERMISSION STREAM', 'STREAMING CLEARANCE KEYS', 74],
-        ['[ 05 / 06 ] VERIFY', 'PERMISSION AUTHORIZED', 90],
+        ['[ 00 / 06 ] INITIALIZING', 'LOADING INTRO', 10],
+        ['[ 01 / 06 ] STARTUP', 'READY TO CONTINUE', 24],
+        ['[ 02 / 06 ] REVEAL', 'READY TO START', 42],
+        ['[ 03 / 06 ] OUTLINE', 'DRAWING THE LOGO', 58],
+        ['[ 04 / 06 ] FILL', 'FILLING THE LOGO', 74],
+        ['[ 05 / 06 ] COMPLETE', 'REVEAL COMPLETE', 90],
         ['[ 06 / 06 ] WELCOME', 'CHATGPT SESSION ACTIVE', 100]
       ];
       stepLabel.textContent = meta[idx][0];
@@ -491,10 +491,10 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
     }
 
     function runAutoSequenceAfterConfirm() {
-      morphTitle.dataset.rawText = 'ĐANG TIẾP NHẬN YÊU CẦU';
-      morphTitle.textContent = 'ĐANG TIẾP NHẬN YÊU CẦU';
-      morphSub.dataset.rawText = 'ACCESS REQUEST RECEIVED';
-      morphSub.textContent = 'ACCESS REQUEST RECEIVED';
+      morphTitle.dataset.rawText = 'DRAWING THE LOGO';
+      morphTitle.textContent = morphTitle.dataset.rawText;
+      morphSub.dataset.rawText = 'TRACING THE OUTLINE';
+      morphSub.textContent = morphSub.dataset.rawText;
       iconOutlineSvg.classList.remove('fade-stroke');
       colorFillImg.classList.remove('filled');
       outlinePath.classList.remove('trace');
@@ -509,10 +509,10 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
         fillPhaseStarted = true;
 
         // Fill immediately on stroke completion while swapping the caption concurrently
-        morphTitle.dataset.rawText = 'BẮT ĐẦU ĐỌC QUYỀN HẠN';
-        morphTitle.textContent = 'BẮT ĐẦU ĐỌC QUYỀN HẠN';
-        morphSub.dataset.rawText = 'PERMISSION READ STARTED';
-        morphSub.textContent = 'PERMISSION READ STARTED';
+        morphTitle.dataset.rawText = 'FILLING THE LOGO';
+        morphTitle.textContent = morphTitle.dataset.rawText;
+        morphSub.dataset.rawText = 'PREPARING THE WALLPAPER';
+        morphSub.textContent = morphSub.dataset.rawText;
         showStage(4, true);
         startHexStream(true);
         void colorFillImg.offsetWidth;
@@ -546,7 +546,7 @@ globalThis.mountCodexBootHud = function ({root, assets, onReady = () => {}, onCo
       const sec = Math.floor((performance.now() - bootStartMs) / 1000);
       const mm = String(Math.floor(sec / 60)).padStart(2, '0');
       const ss = String(sec % 60).padStart(2, '0');
-      hudClock.textContent = `THỜI GIAN 00:${mm}:${ss}`;
+      hudClock.textContent = `ELAPSED 00:${mm}:${ss}`;
     }, 250);
 
     showStage(0, false);
