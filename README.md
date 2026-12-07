@@ -10,7 +10,7 @@ ChatGPT Live is a local launcher for the ChatGPT Desktop app. It adds a silent s
 
 ## Install on another Windows PC
 
-1. **Download the launcher.** Choose **Code → Download ZIP** on GitHub and add a video as described below. A packaged Windows ZIP, when available under [Releases](../../releases), includes an example video. This is a private repository, so sign in to GitHub with an account that has access.
+1. **Download the launcher.** Choose **Code → Download ZIP** on GitHub and add a video as described below. A packaged Windows ZIP, when available under [Releases](../../releases), includes an example video. Anyone can download the source from this repository.
 2. **Extract the ZIP.** In File Explorer, right-click the downloaded ZIP and select **Extract All**. Keep the extracted launcher folder somewhere permanent, such as `Documents\ChatGPT-Live`. Open that folder and check that you can see `Preview.cmd`, `Start-ChatGPT.cmd`, and the `assets` folder.
 3. **Preview the effect.** Double-click `Preview.cmd`. In the browser, follow **Continue → Start Reveal**, then wait for the logo and wallpaper reveal to finish. Open **Long conversation** to see the wallpaper behind the text and check the composer’s blur. **Replay intro** starts the preview again. Close the preview console to stop its local server.
 4. **Try the real app.** Save any draft and quit ChatGPT completely. If closing the window leaves it running, use **Quit** from the app menu or tray when available. Double-click `Start-ChatGPT.cmd`, then leave the ChatGPT window visible while the launcher connects. After **Continue → Start Reveal**, open a conversation and check the wallpaper, playback, and composer.
