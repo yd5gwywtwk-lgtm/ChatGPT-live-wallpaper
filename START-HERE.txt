@@ -25,6 +25,12 @@ Use your own wallpaper
    Put an H.264 MP4 in the assets folder and name it goku-loop.mp4.
    Replay the intro to load it. Move that file out to use the sample again.
 
+If the wallpaper disappears
+   Save any draft and quit ChatGPT completely, including from the system tray
+   if it is still open. Double-click Start-ChatGPT.cmd and keep ChatGPT visible.
+   If it happens again, try Preview.cmd and open launcher.log in Notepad.
+   See the troubleshooting guide below for details.
+
 Undo
    Press Ctrl+Alt+B in ChatGPT to remove the effects for this session.
    Run Restore-Desktop-Icon.cmd to undo the desktop shortcut change.
