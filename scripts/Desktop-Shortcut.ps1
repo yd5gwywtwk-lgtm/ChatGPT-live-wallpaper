@@ -1,9 +1,10 @@
 param([switch]$Restore)
 
 $ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $desktop = [Environment]::GetFolderPath('Desktop')
 $link = Join-Path $desktop 'ChatGPT.lnk'
-$stateDir = Join-Path $PSScriptRoot 'local-state'
+$stateDir = Join-Path $projectRoot 'local-state'
 $backup = Join-Path $stateDir 'ChatGPT.original.lnk'
 $record = Join-Path $stateDir 'shortcut.json'
 $wscript = Join-Path $env:WINDIR 'System32/wscript.exe'
@@ -80,15 +81,19 @@ try {
         return
     }
 
+    $shell = New-Object -ComObject WScript.Shell
     if ($saved -and $hasLink -and !$originalInPlace) {
-        Write-Output 'The ChatGPT desktop shortcut is already set up.'
-        return
+        $current = $shell.CreateShortcut($link)
+        if ($current.TargetPath -eq $wscript -and $current.Arguments -eq $launcher) {
+            Write-Output 'The ChatGPT desktop shortcut is already set up.'
+            return
+        }
     }
 
     $package = Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
     if (!$package) { throw 'Install ChatGPT Desktop from Microsoft Store before setting up the shortcut.' }
     $exe = Join-Path $package.InstallLocation 'app/ChatGPT.exe'
-    $icon = Join-Path $PSScriptRoot 'assets/codex.ico'
+    $icon = Join-Path $projectRoot 'assets/codex.ico'
     Add-Type -AssemblyName System.Drawing
     $ico = [Drawing.Icon]::ExtractAssociatedIcon($exe)
     try {
@@ -96,7 +101,6 @@ try {
         try { $ico.Save($stream) } finally { $stream.Dispose() }
     } finally { $ico.Dispose() }
 
-    $shell = New-Object -ComObject WScript.Shell
     if (!$saved) {
         $originalPresent = $hasLink
         if ($hasLink) {
@@ -111,7 +115,7 @@ try {
     $shortcut = $shell.CreateShortcut($stagedLink)
     $shortcut.TargetPath = $wscript
     $shortcut.Arguments = $launcher
-    $shortcut.WorkingDirectory = $PSScriptRoot
+    $shortcut.WorkingDirectory = $projectRoot
     $shortcut.IconLocation = $icon + ',0'
     $shortcut.Description = 'ChatGPT - Intro and live background'
     $shortcut.Save()

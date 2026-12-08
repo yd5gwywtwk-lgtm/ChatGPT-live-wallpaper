@@ -1,0 +1,25 @@
+name: Verify Windows ZIP
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run unit tests
+        run: node --test
+      - name: Build and check ZIP
+        shell: powershell
+        run: |
+          $zip = .\scripts\Build-Release.ps1
+          Expand-Archive -LiteralPath $zip -DestinationPath 'release check'
+          $root = Join-Path (Get-Location) 'release check/chatgpt-live-windows'
+          node tests/preview-smoke.mjs $root
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\tests\windows-launcher.ps1 -ReleaseRoot $root
