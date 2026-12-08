@@ -6,7 +6,8 @@ import {dirname,join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {bootAssetFiles,wallpaperFiles} from './boot-hud-assets.mjs';
 import {introSettingsFile} from './intro-settings.mjs';
-const root=dirname(fileURLToPath(import.meta.url));
+const sourceDir=dirname(fileURLToPath(import.meta.url));
+const root=dirname(sourceDir);
 const allowed=new Map([['/','text/html; charset=utf-8'],['/index.html','text/html; charset=utf-8'],['/preview.css','text/css'],['/preview.js','text/javascript'],['/renderer.js','text/javascript'],['/assets/poster.jpg','image/jpeg']]);
 for (const path of Object.values(wallpaperFiles)) allowed.set('/'+path,'video/mp4');
 allowed.set('/boot-hud.js','text/javascript');
@@ -20,7 +21,8 @@ const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://127.0.0.1').pathname;
   if(!['GET','HEAD'].includes(req.method)||!allowed.has(path)){res.writeHead(404).end();return;}
-  const file=join(root,path==='/'?'index.html':path.slice(1)),size=(await stat(file)).size;
+  const directory=path.startsWith('/assets/')||path==='/'+introSettingsFile?root:sourceDir;
+  const file=join(directory,path==='/'?'index.html':path.slice(1)),size=(await stat(file)).size;
   let start=0,end=size-1,status=200;
   if(req.headers.range){const m=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range);if(!m){res.writeHead(416,{'Content-Range':`bytes */${size}`}).end();return;}
    start=Number(m[1]);end=m[2]?Math.min(Number(m[2]),size-1):size-1;

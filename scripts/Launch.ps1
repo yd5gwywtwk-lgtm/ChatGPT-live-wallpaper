@@ -1,12 +1,14 @@
 ﻿param([switch]$Restore,[switch]$CheckOnly,[int]$AttachPort=0,[int]$AttachPid=0,[switch]$Console)
 $ErrorActionPreference='Stop'
+$projectRoot=Split-Path -Parent $PSScriptRoot
 try {
  $package=Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
  if(-not $package) { throw 'ChatGPT Desktop from Microsoft Store was not found for this Windows account.' }
  $exe=Join-Path $package.InstallLocation 'app/ChatGPT.exe'
- $node=Join-Path $package.InstallLocation 'app/resources/cua_node/bin/node.exe'
- if(-not (Test-Path -LiteralPath $node)) { throw 'This ChatGPT Desktop version is missing the bundled Node.js runtime required by the launcher.' }
- $sessionPath=Join-Path $PSScriptRoot 'session.json'
+ if(-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw 'The OpenAI.Codex package layout changed. ChatGPT.exe was not found under app/.' }
+ . (Join-Path $PSScriptRoot 'Resolve-NodeRuntime.ps1')
+ $node=Resolve-NodeRuntime $package.InstallLocation
+ $sessionPath=Join-Path $projectRoot 'session.json'
  if($CheckOnly) { [pscustomobject]@{Package=$package.PackageFullName;Executable=$exe;Runtime=$node;PrerequisitesFound=$true;ColdLaunchVerified=$false} | ConvertTo-Json; exit 0 }
  if($AttachPort -gt 0 -and $AttachPid -gt 0) { $port=$AttachPort; $appProcess=$AttachPid }
  elseif($Restore) {
@@ -50,17 +52,17 @@ public static class StoreLauncher {
   $appProcess=[StoreLauncher]::Open(($package.PackageFamilyName+'!App'),('--remote-debugging-address=127.0.0.1 --remote-debugging-port='+$port))
   }
  }
- $inject=Join-Path $PSScriptRoot 'controller.mjs'
+ $inject=Join-Path $projectRoot 'src/controller.mjs'
  $arguments=@($inject,$port,$appProcess,$exe)
  if($Restore) { $arguments+='--restore' }
  $ErrorActionPreference='Continue'
- & $node @arguments 2>&1 | ForEach-Object { $line=$_.ToString(); $line | Add-Content -LiteralPath (Join-Path $PSScriptRoot 'launcher.log') -Encoding UTF8; if($Console){Write-Host $line} }
+ & $node @arguments 2>&1 | ForEach-Object { $line=$_.ToString(); $line | Add-Content -LiteralPath (Join-Path $projectRoot 'launcher.log') -Encoding UTF8; if($Console){Write-Host $line} }
  $resultCode=$LASTEXITCODE
  $ErrorActionPreference='Stop'
  if($resultCode -ne 0) { throw 'The launcher could not apply the effects. See launcher.log in the launcher folder. To use ChatGPT normally, quit it completely and reopen it from Start.' }
 } catch {
  $message=$_.Exception.Message
- $message | Add-Content -LiteralPath (Join-Path $PSScriptRoot 'launcher.log') -Encoding UTF8
+ $message | Add-Content -LiteralPath (Join-Path $projectRoot 'launcher.log') -Encoding UTF8
  if($Console) { Write-Error $message }
  else { Add-Type -AssemblyName PresentationFramework; [void][Windows.MessageBox]::Show($message,'ChatGPT Live') }
  exit 1
