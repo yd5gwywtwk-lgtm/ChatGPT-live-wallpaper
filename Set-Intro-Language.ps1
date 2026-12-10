@@ -1,7 +1,7 @@
 param([ValidateSet('en', 'vi')][string]$Language)
 
 $ErrorActionPreference = 'Stop'
-$settingsPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'intro-settings.json'
+$settingsPath = Join-Path $PSScriptRoot 'intro-settings.json'
 
 if (!$Language) {
     $current = 'English'

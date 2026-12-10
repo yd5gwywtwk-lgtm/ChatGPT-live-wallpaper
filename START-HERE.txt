@@ -14,11 +14,11 @@ Keep the extracted folder in Documents or another place you plan to keep it.
    Double-click Start-ChatGPT.cmd, keep the app visible, and wait for the intro.
 
 3. Add a desktop shortcut, if you want one
-   After step 2 works, double-click scripts\Install-Desktop-Icon.cmd.
+   After step 2 works, double-click Install-Desktop-Icon.cmd.
    Use the ChatGPT desktop icon from then on. Keep the folder in the same place.
 
 Change the intro language
-   Double-click scripts\Set-Intro-Language.cmd. Enter 1 for English or 2 for Vietnamese.
+   Double-click Set-Intro-Language.cmd. Enter 1 for English or 2 for Vietnamese.
    Replay the preview or quit ChatGPT and start it again through the launcher.
 
 Use your own wallpaper
@@ -32,8 +32,8 @@ If the wallpaper disappears
    See the troubleshooting guide below for details.
 
 Undo
-   Run Restore.cmd or press Ctrl+Alt+B to remove the effects for this session.
-   Run scripts\Restore-Desktop-Icon.cmd to undo the desktop shortcut change.
+   Press Ctrl+Alt+B in ChatGPT to remove the effects for this session.
+   Run Restore-Desktop-Icon.cmd to undo the desktop shortcut change.
    Quit ChatGPT, then open it normally from Start.
 
 More help
