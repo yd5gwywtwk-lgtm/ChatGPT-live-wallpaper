@@ -3,6 +3,27 @@ import {introSettingsFile, parseIntroLanguage} from './intro-settings.mjs';
 
 const bootAssets=Object.fromEntries(Object.entries(bootAssetFiles).map(([key,[path]])=>[key,path]));
 let wallpaperPath;
+let themeSave, themeRevision=0;
+async function readTheme(){
+  const response=await fetch('theme-settings.json');
+  if(!response.ok)throw Error('Unable to read theme settings');
+  return response.json();
+}
+function saveTheme(){
+  if(themeSave)return themeSave;
+  const renderer=window.__gokuStartup;
+  const pending=renderer?.status().theme?.pending;
+  if(!pending)return;
+  themeSave=(async()=>{
+    try{
+      const response=await fetch('theme-settings.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pending.settings)});
+      if(!response.ok)throw Error('Cannot save theme');
+      renderer.themeSync(await response.json(),++themeRevision,pending.sequence);
+    }catch{renderer.themeSaveFailed();}
+    finally{themeSave=null;}
+  })();
+  return themeSave;
+}
 async function readRevealSettings(){
  try {
   const response=await fetch('assets/goku-loop.json');
@@ -36,12 +57,14 @@ async function start(){
  const errorBox=document.querySelector('#error');
  errorBox.hidden=true;
  try{
-  const [mediaUrl, introLanguage] = await Promise.all([
+  await saveTheme();
+  const [mediaUrl, introLanguage, themeSettings] = await Promise.all([
     findWallpaper(),
     readIntroLanguage(),
+    readTheme().catch(()=>undefined),
   ]);
   const revealSettings=mediaUrl?await readRevealSettings():undefined;
-  await installGokuStartup({mediaUrl,bootAssets,intro:true,force:true,revealSettings,introLanguage});
+  await installGokuStartup({mediaUrl,bootAssets,intro:true,force:true,revealSettings,introLanguage,themeSettings});
   wallpaperPath=mediaUrl;
  }catch(error){
   errorBox.hidden=false;
@@ -68,6 +91,8 @@ document.querySelectorAll('[data-page]').forEach(button => {
       const heading = page === 'project' ? 'Project note' : 'Sample message';
       for (let i = 0; i < 18; i++) {
         const block = document.createElement('section');
+        block.dataset.messageAuthorRole = i % 2 ? 'assistant' : 'user';
+        if (i % 2 === 0) block.dataset.userMessageBubble = '';
         const title = document.createElement('h3');
         title.textContent = `${heading} ${i + 1}`;
         const paragraph = document.createElement('p');
@@ -78,6 +103,13 @@ document.querySelectorAll('[data-page]').forEach(button => {
           pre.textContent = 'const message = "The background keeps playing";\nconsole.log(message);';
           block.append(pre);
         }
+        if (i === 1) {
+          const quote = document.createElement('blockquote');
+          quote.textContent = 'A short quotation for checking contrast.';
+          const table = document.createElement('table');
+          table.innerHTML = '<thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Wallpaper</td><td>Live</td></tr></tbody>';
+          block.append(quote, table);
+        }
         article.append(block);
       }
       document.querySelector('#pages').append(main);
@@ -86,6 +118,7 @@ document.querySelectorAll('[data-page]').forEach(button => {
     window.__gokuStartup?.rebind();
   };
 });
+setInterval(saveTheme,450);
 setInterval(()=>{
  const state=window.__gokuStartup?.status();
  const label=state?.phase==='intro'?'ChatGPT intro':state?.reveal.state==='drawing'?'Drawing the background'

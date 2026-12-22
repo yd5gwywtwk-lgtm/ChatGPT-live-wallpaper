@@ -9,6 +9,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {isMain,session} from './cdp.mjs';
 import {bootAssetFiles,wallpaperFiles} from './boot-hud-assets.mjs';
 import {introSettingsFile,parseIntroLanguage} from './intro-settings.mjs';
+import {readThemeSettings,writeThemeSettings} from './theme-settings.mjs';
 const sourceDir=dirname(fileURLToPath(import.meta.url)),root=dirname(sourceDir),run=promisify(execFile),argv=process.argv.slice(2);
 const stateFile=resolve(argv.find(x=>x.startsWith('--state='))?.slice(8)||join(root,'session.json'));
 const port=Number(argv[0]),pid=Number(argv[1]),exe=argv[2];
@@ -33,10 +34,11 @@ async function readWallpaper() {
  console.warn('No wallpaper found. Extract the whole launcher folder or add assets/goku-loop.mp4.');
  return null;
 }
-const [bootSource,revealSource,rendererSource,wallpaper,revealSettings,introLanguage]=await Promise.all([
+const [bootSource,revealSource,rendererSource,themeSources,wallpaper,revealSettings,introLanguage,initialTheme]=await Promise.all([
  readFile(join(sourceDir,'boot-hud.js'),'utf8'),
  readFile(join(sourceDir,'wallpaper-reveal.js'),'utf8'),
  readFile(join(sourceDir,'renderer.js'),'utf8'),
+ Promise.all(['theme-config.js','theme-labels.js','theme-styles.js','theme.js'].map(name=>readFile(join(sourceDir,name),'utf8'))),
  readWallpaper(),
  readFile(join(root,'assets/goku-loop.json'),'utf8')
   .then(text=>JSON.parse(text.replace(/^\uFEFF/,'')))
@@ -50,19 +52,40 @@ const [bootSource,revealSource,rendererSource,wallpaper,revealSettings,introLang
    if(error.code!=='ENOENT')console.warn('Cannot read intro-settings.json; using English:',error.message);
    return 'en';
   }),
+ readThemeSettings(root),
 ]);
-const source=[bootSource,revealSource,rendererSource].join('\n');
+const source=[bootSource,revealSource,...themeSources,rendererSource].join('\n');
 const bootAssets=Object.fromEntries(await Promise.all(Object.entries(bootAssetFiles).map(async ([key,[file,type]])=>{
  const base64=(await readFile(join(root,file))).toString('base64');
  return [key,{type,base64}];
 })));
 const videoBase64=wallpaper?.toString('base64');
 const id=randomUUID(),token=randomBytes(24).toString('hex'),clients=new Map(),seenWindows=new Set();let stopping=false,stopPromise,server,installedOnce=false,lastVerified=0;
-const config={sessionId:id,managed:true,intro:false,videoBase64,bootAssets,revealSettings,introLanguage};
+let themeSettings=initialTheme,themeRevision=0,lastThemeError=0;
+const config={sessionId:id,managed:true,intro:false,videoBase64,bootAssets,revealSettings,introLanguage,themeSettings};
 const makeBootstrap=intro=>`(()=>{if(location.protocol!=='app:'||location.hostname!=='-'||location.pathname!=='/index.html'||window.top!==window)return;if((window.__gokuBootstrapLoading&&window.__gokuBootstrapSession===${JSON.stringify(id)})||window.__gokuStartup?.sessionId===${JSON.stringify(id)}||(window.__gokuWallpaperDisabled&&window.__gokuWallpaperSessionId===${JSON.stringify(id)}))return;window.__gokuBootstrapSession=${JSON.stringify(id)};window.__gokuBootstrapLoading=true;(async()=>{if(!document.body)await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));if(document.hidden)await new Promise(r=>{const f=()=>{if(!document.hidden){document.removeEventListener('visibilitychange',f);r();}};document.addEventListener('visibilitychange',f);});if(window.__gokuBootstrapSession!==${JSON.stringify(id)}||(window.__gokuWallpaperDisabled&&window.__gokuWallpaperSessionId===${JSON.stringify(id)}))return;${source}\n await installGokuStartup(${JSON.stringify({...config,intro})});})().catch(e=>{if(window.__gokuBootstrapSession===${JSON.stringify(id)}){window.__gokuBootstrapError=String(e);window.__gokuWallpaperDisabled=true;window.__gokuWallpaperSessionId=${JSON.stringify(id)};}}).finally(()=>{if(window.__gokuBootstrapSession===${JSON.stringify(id)})window.__gokuBootstrapLoading=false;});})()`;
 const bootstrap=makeBootstrap(false),initialBootstrap=makeBootstrap(true);
 async function verify(){await run('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',join(root,'scripts/Verify-Port.ps1'),'-Port',String(port),'-AppPid',String(pid),'-ExpectedPath',exe],{windowsHide:true,timeout:8000});lastVerified=Date.now();}
 async function evaluate(c,expression,awaitPromise=false){const r=await c.request('Runtime.evaluate',{expression,returnByValue:true,awaitPromise},20000);if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Evaluation failed');return r.result?.value;}
+async function syncTheme(client,state){
+ if(!state)return;
+ let acknowledgement=null;
+ if(state.pending){
+  try{
+   await writeThemeSettings(root,state.pending.settings);
+   themeSettings=globalThis.CGLWThemeConfig.normalize(state.pending.settings);
+   themeRevision++;
+   acknowledgement=state.pending.sequence;
+  }catch(error){
+   if(Date.now()-lastThemeError>10000){console.warn('Cannot save theme:',error.message);lastThemeError=Date.now();}
+   await evaluate(client,'window.__gokuStartup?.themeSaveFailed()');
+   return;
+  }
+ }
+ if(acknowledgement!==null||state.revision!==themeRevision){
+  await evaluate(client,`window.__gokuStartup?.themeSync(${JSON.stringify(themeSettings)},${themeRevision},${JSON.stringify(acknowledgement)})`);
+ }
+}
 async function stop(reason='restore'){
  if(stopPromise)return stopPromise;stopping=true;
  stopPromise=(async()=>{console.log('STOP',reason);await Promise.allSettled([...clients.values()].map(async e=>{try{await evaluate(e.c,'window.__gokuBootstrapSession=null;window.__gokuWallpaperDisabled=true;window.__gokuStartup?.dispose("controller");');if(e.script)await e.c.request('Page.removeScriptToEvaluateOnNewDocument',{identifier:e.script});}finally{e.c.close();}}));clients.clear();try{const s=JSON.parse(await readFile(stateFile,'utf8'));if(s.sessionId===id)await unlink(stateFile);}catch{}server?.close();})();return stopPromise;
@@ -88,7 +111,7 @@ async function main(){
     if(!entry){const c=await session(target.webSocketDebuggerUrl,port);entry={c,script:null};clients.set(target.id,entry);await c.request('Page.enable');entry.script=(await c.request('Page.addScriptToEvaluateOnNewDocument',{source:bootstrap})).identifier;}
     const s=await evaluate(entry.c,`window.__gokuStartup?.heartbeat?.();({disabled:!!window.__gokuWallpaperDisabled&&window.__gokuWallpaperSessionId===${JSON.stringify(id)},loading:!!window.__gokuBootstrapLoading&&window.__gokuBootstrapSession===${JSON.stringify(id)},error:window.__gokuBootstrapError,status:window.__gokuStartup?.sessionId===${JSON.stringify(id)}?window.__gokuStartup.status():null,visible:!document.hidden})`);
     if(s.disabled){await stop(s.error||'restore button');break;}
-    if(s.status?.version===2){if(s.status.ready&&s.status.phase!=='loading'){if(!installedOnce)console.log('INSTALLED',JSON.stringify(s.status));installedOnce=true;}}
+    if(s.status?.version===2){await syncTheme(entry.c,s.status.theme);if(s.status.ready&&s.status.phase!=='loading'){if(!installedOnce)console.log('INSTALLED',JSON.stringify(s.status));installedOnce=true;}}
     else if(!s.loading&&s.visible){await evaluate(entry.c,seenWindows.has(target.id)?bootstrap:initialBootstrap);seenWindows.add(target.id);}
    }catch(e){if(stopping)break;if(/Execution context|execution context|Cannot find context|navigated|Connection closed/.test(e.message)){if(/Connection closed/.test(e.message)){entry?.c.close();clients.delete(target.id);}continue;}console.error('Window connection:',e.message);if(entry){try{await evaluate(entry.c,'window.__gokuBootstrapSession=null;window.__gokuBootstrapSession=null;window.__gokuWallpaperDisabled=true;window.__gokuStartup?.dispose("controller")');if(entry.script)await entry.c.request('Page.removeScriptToEvaluateOnNewDocument',{identifier:entry.script});}catch{}entry.c.close();clients.delete(target.id);}throw e;}
   }

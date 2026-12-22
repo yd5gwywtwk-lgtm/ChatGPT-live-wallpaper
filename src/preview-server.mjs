@@ -6,6 +6,7 @@ import {dirname,join} from 'node:path';
 import {execFile} from 'node:child_process';
 import {bootAssetFiles,wallpaperFiles} from './boot-hud-assets.mjs';
 import {introSettingsFile} from './intro-settings.mjs';
+import {readThemeSettings,writeThemeSettings} from './theme-settings.mjs';
 const sourceDir=dirname(fileURLToPath(import.meta.url));
 const root=dirname(sourceDir);
 const allowed=new Map([['/','text/html; charset=utf-8'],['/index.html','text/html; charset=utf-8'],['/preview.css','text/css'],['/preview.js','text/javascript'],['/renderer.js','text/javascript'],['/assets/poster.jpg','image/jpeg']]);
@@ -15,11 +16,33 @@ allowed.set('/boot-hud-assets.mjs','text/javascript');
 allowed.set('/intro-settings.mjs','text/javascript');
 allowed.set('/'+introSettingsFile,'application/json');
 allowed.set('/wallpaper-reveal.js','text/javascript');
+for (const file of ['theme-config.js','theme-labels.js','theme-styles.js','theme.js']) allowed.set('/'+file,'text/javascript');
 allowed.set('/assets/goku-loop.json','application/json');
 for(const [file,type] of Object.values(bootAssetFiles))allowed.set('/'+file,type);
 const server=createServer(async(req,res)=>{
  try{
   const path=new URL(req.url,'http://127.0.0.1').pathname;
+  if(path==='/theme-settings.json'){
+   const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
+   if(req.method==='GET'){
+    res.writeHead(200,headers).end(JSON.stringify(await readThemeSettings(root)));return;
+   }
+   if(req.method!=='POST'||req.headers.origin!==`http://127.0.0.1:${server.address().port}`||req.headers['content-type']!=='application/json'){
+    res.writeHead(403).end();return;
+   }
+   let size=0;
+   const chunks=[];
+   for await(const chunk of req){
+    size+=chunk.length;
+    if(size>65536){res.writeHead(413).end();return;}
+    chunks.push(chunk);
+   }
+   let settings;
+   try{settings=globalThis.CGLWThemeConfig.parse(Buffer.concat(chunks).toString('utf8'));}
+   catch{res.writeHead(400).end();return;}
+   await writeThemeSettings(root,settings);
+   res.writeHead(200,headers).end(JSON.stringify(settings));return;
+  }
   if(!['GET','HEAD'].includes(req.method)||!allowed.has(path)){res.writeHead(404).end();return;}
   const directory=path.startsWith('/assets/')||path==='/'+introSettingsFile?root:sourceDir;
   const file=join(directory,path==='/'?'index.html':path.slice(1)),size=(await stat(file)).size;

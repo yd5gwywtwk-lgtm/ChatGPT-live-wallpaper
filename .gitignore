@@ -1,5 +1,7 @@
 local-state/
 /intro-settings.json
+/theme-settings.json
+/theme-settings.json.*.tmp
 session.json
 session.json.tmp
 *.log
