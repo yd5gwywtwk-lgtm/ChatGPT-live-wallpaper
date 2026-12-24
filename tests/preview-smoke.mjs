@@ -30,6 +30,7 @@ try {
   assert.equal(index.status, 200);
   assert.match(await index.text(), /src="preview\.js"/);
   for (const path of ['/preview.css', '/preview.js', '/intro-settings.mjs', '/boot-hud.js',
+    '/theme-config.js', '/theme-labels.js', '/theme-styles.js', '/theme.js',
     '/renderer.js', '/wallpaper-reveal.js', '/boot-hud-assets.mjs', '/assets/goku-loop.json',
     '/assets/boot-hud/starfield-boot-bg.jpg']) {
     const response = await request(path, {method: 'HEAD'});
@@ -40,6 +41,11 @@ try {
   assert.equal(video.headers.get('content-type'), 'video/mp4');
   assert.equal((await video.arrayBuffer()).byteLength, 16);
   assert.equal((await request('/session.json')).status, 404);
+  const theme = await request('/theme-settings.json');
+  assert.equal(theme.status, 200);
+  assert.equal((await theme.json()).version, 1);
+  assert.equal((await request('/theme-settings.json', {method:'POST', body:'{}',headers:{'Content-Type':'application/json'}})).status,403);
+  assert.equal((await request('/theme-settings.json', {method:'POST', body:'{"version":2}',headers:{'Content-Type':'application/json',Origin:new URL(baseUrl).origin}})).status,400);
   console.log('Preview smoke test passed');
 } finally {
   clearTimeout(timeout);

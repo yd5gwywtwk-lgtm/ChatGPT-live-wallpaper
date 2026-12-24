@@ -16,7 +16,21 @@ You need a Windows PC with **ChatGPT Desktop by OpenAI** from Microsoft Store. O
 
 You can open **`START-HERE.txt`** in the extracted folder for the same quick start. If Windows hides file extensions, `Preview.cmd` may appear as **Preview**.
 
-**Upgrade an existing installation.** Use the old folder’s restore shortcut command if you installed its desktop shortcut. Extract the new ZIP into a fresh folder. Copy over `intro-settings.json`, your `assets\goku-loop.mp4`, and any edited wallpaper settings. Run the new preview before installing the new shortcut.
+**Upgrade an existing installation.** Use the old folder’s restore shortcut command if you installed its desktop shortcut. Extract the new ZIP into a fresh folder. Copy over `intro-settings.json`, `theme-settings.json` if present, your `assets\goku-loop.mp4`, and any edited wallpaper settings. Run the new preview before installing the new shortcut.
+
+## Customize the theme
+
+After the intro completes, click the diamond-shaped button at the bottom right or press **Ctrl+Alt+T** to open Theme settings in ChatGPT Desktop or the local preview.
+
+- **Enable theme** controls the interface styling. **Live wallpaper** separately controls the video and sketch layer. A new installation starts with the original interface and its live wallpaper enabled.
+- Choose Original, Glass, Neon / Cyber, Minimal, Warm, or Frosted Dark. Edits to a preset are saved as Custom and applied immediately.
+- Expand Composer, Frames & messages, Borders & effects, and Accent colors to adjust surfaces, opacity, glass blur, focus, message spacing, borders, glow, and colors. Background colors are configurable for both light and dark modes.
+- In Performance & backup, enable Reduce motion to pause the moving gradient. The theme also respects the operating system's reduced-motion preference and pauses border animation while the window is hidden.
+- Reset individual groups or the whole theme, or export and import a versioned JSON configuration. Unsupported schema versions are rejected and invalid individual fields use safe defaults. Importing or resetting the appearance keeps the current live wallpaper setting.
+
+Wait for **Saved** after making changes. The launcher saves the theme to `theme-settings.json` in its own folder and restores it at the next launch. Preview and Desktop use the same file. Theme labels use the saved English or Vietnamese intro language.
+
+Press **Ctrl+Alt+B** or run `Restore.cmd` to remove all injected effects, including the theme panel, from the current desktop session.
 
 ## Change the intro language
 
@@ -101,6 +115,8 @@ ChatGPT Live checks that its local connection still belongs to the ChatGPT Deskt
 | `scripts/` | Find the Store app and Node.js, verify the debugging listener, and manage the shortcut. |
 | `src/controller.mjs` and `src/cdp.mjs` | Select the main desktop window and apply or restore the effects. |
 | `src/boot-hud.js`, `src/renderer.js`, and `src/wallpaper-reveal.js` | Render the intro, wallpaper, and composer styling. |
+| `src/theme-config.js`, `src/theme-labels.js`, and `src/theme-settings.mjs` | Theme presets, schema validation, translations, and persistent configuration. |
+| `src/theme-styles.js` and `src/theme.js` | Central desktop selector map, isolated CSS, and live theme panel. |
 | `Preview.cmd` and `src/preview-server.mjs` | Run the local browser preview using the same renderer and assets. |
 | `tests/` | Verify target selection, intro settings, and the layout of the extracted ZIP. |
 
@@ -122,6 +138,8 @@ node tests/preview-smoke.mjs 'release check/chatgpt-live-windows'
 ```
 
 Before publishing, extract the ZIP to a Windows path containing spaces. Run `Preview.cmd` and check the intro and sample video. Quit ChatGPT completely, run `Start-ChatGPT.cmd`, and verify the effect in a conversation. Run `Restore.cmd` and confirm the effect clears. Quit the app before reopening it from Start.
+
+For a theme integration check, open Theme settings and try Glass and Neon with the video playing. Toggle wallpaper and theme independently, focus and type in the composer, open a different conversation, and change the app between light and dark modes. Verify user and assistant frames, code blocks, sidebar, and attachment controls. Change a setting, wait for Saved, restart from the launcher, and verify the change persists. Test Reduce motion and JSON export/import, then use Ctrl+Alt+B to verify cleanup. If a desktop update changes layout markers, update the selector map in `src/theme-styles.js`.
 
 ## Credits
 

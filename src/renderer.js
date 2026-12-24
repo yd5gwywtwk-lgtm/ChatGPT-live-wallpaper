@@ -16,7 +16,8 @@ globalThis.installGokuStartup = async function (options = {}) {
   let wallpaperShown = false, previousWallpaperAttribute = null, mediaReady = false;
   let revealRequested = false, playPending = false;
   let introReady = false, preparation = null;
-  let cancelMedia, observer, watchdog, releaseBoot, themeObserver;
+  let cancelMedia, observer, watchdog, releaseBoot, themeObserver, theme;
+  let wallpaperEnabled = true;
   let rebindQueued = false, lastHeartbeat = Date.now();
   let url = options.mediaUrl, objectUrl;
 
@@ -73,10 +74,10 @@ globalThis.installGokuStartup = async function (options = {}) {
   videoStyle.textContent = `
     video,canvas,.scrim {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     video {object-fit:cover;object-position:center;filter:brightness(.54)}
-    .scrim {background:linear-gradient(90deg,rgba(6,8,14,.27),transparent 45%),rgba(6,8,14,.14)}
+    .scrim {background:linear-gradient(var(--cglw-theme-scrim,transparent),var(--cglw-theme-scrim,transparent)),linear-gradient(90deg,rgba(6,8,14,.27),transparent 45%),rgba(6,8,14,.14)}
     canvas[hidden] {display:none}
     :host([data-light]) video {filter:brightness(.9)}
-    :host([data-light]) .scrim {background:rgba(252,252,255,.70)}
+    :host([data-light]) .scrim {background:linear-gradient(var(--cglw-theme-scrim,transparent),var(--cglw-theme-scrim,transparent)),rgba(252,252,255,.70)}
     :host([data-light]) canvas:not([hidden]) {opacity:.27}
   `;
   const video = document.createElement('video');
@@ -135,8 +136,8 @@ globalThis.installGokuStartup = async function (options = {}) {
 
   function syncWallpaper() {
     if (disposed) return;
-    showWallpaper(mediaReady && !!main && phase === 'ambient');
-    if (!mediaReady || phase !== 'ambient' || paused || document.hidden) {
+    showWallpaper(wallpaperEnabled && mediaReady && !!main && phase === 'ambient');
+    if (!wallpaperEnabled || !mediaReady || phase !== 'ambient' || paused || document.hidden) {
       video.pause();
       return;
     }
@@ -276,6 +277,7 @@ globalThis.installGokuStartup = async function (options = {}) {
     clearInterval(watchdog);
     observer?.disconnect();
     themeObserver?.disconnect();
+    try { theme?.dispose(); } catch (error) { console.warn('Theme cleanup:', error.message); }
     cancelMedia?.();
     reveal.reset();
     releaseIntro();
@@ -297,11 +299,13 @@ globalThis.installGokuStartup = async function (options = {}) {
 
   const api = {
     version: 2, sessionId, dispose, replay, pause, skip: () => finishIntro({skipped:true}),
-    rebind: bindMain, heartbeat: () => { lastHeartbeat = Date.now(); },
+    rebind: bindMain, themeSync: (...args) => theme?.sync(...args),
+    themeSaveFailed: () => theme?.failed(), heartbeat: () => { lastHeartbeat = Date.now(); },
     status: () => ({
       version: 2, phase, elapsed:Number((phase === 'intro' ? (performance.now() - started) / 1000 : elapsed).toFixed(2)),
       paused, videoTime:Number(video.currentTime.toFixed(2)), videoWidth:video.videoWidth, videoHeight:video.videoHeight,
       ready:!url || mediaReady, connected:background.isConnected, mainConnected:!!main?.isConnected, mainId:main?.id || null,
+      wallpaperEnabled, theme:theme?.state() ?? null,
       introVisible:intro.style.display !== 'none', reducedMotion:reduced, reveal:reveal.status(),
     }),
   };
@@ -313,6 +317,18 @@ globalThis.installGokuStartup = async function (options = {}) {
       url = objectUrl;
     }
     window.addEventListener('keydown', keyboard, true);
+    try {
+      theme = globalThis.installCGLWTheme({
+        initial:options.themeSettings, language:options.introLanguage,
+        onWallpaperChange:enabled => {
+          wallpaperEnabled = enabled;
+          if (!enabled) { revealRequested = false; reveal.reset(); }
+          syncWallpaper();
+        },
+      });
+    } catch (error) {
+      console.warn('Theme installation:', error.message);
+    }
     watchdog = setInterval(() => {
       if (options.managed && Date.now() - lastHeartbeat > 15000) { dispose('error'); return; }
       if (mediaReady) bindMain();
