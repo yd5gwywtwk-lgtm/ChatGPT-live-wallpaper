@@ -27,9 +27,10 @@ jobs:
           if ((git rev-parse HEAD) -ne $commit) { throw 'Wrong source revision' }
           node --test
           if ($LASTEXITCODE) { throw 'Unit tests failed' }
+          $env:TZ = 'UTC'
           $zip = .\scripts\Build-Release.ps1 -Ref HEAD -Output $name
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          if ($hash -ne 'bc56de6baced33fb1fb3faa5f4268a27cb09c160d87628041cb9beb07a0fe9fa') { throw "ZIP checksum mismatch: $hash" }
+          if ($hash -ne '923e917f3110813b8411da6731ebc521871ee283126b0cce463b6bb4e2e99d8b') { throw "ZIP checksum mismatch: $hash" }
           Expand-Archive -LiteralPath $zip -DestinationPath 'release check'
           $root = Join-Path (Get-Location) 'release check/chatgpt-live-windows'
           node tests/preview-smoke.mjs $root
