@@ -1,0 +1,51 @@
+name: Publish Windows ZIP v1.0.0
+on:
+  push:
+    branches: [release/windows-v1.0.0]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c759c251ab2bbbd794c89f8e5da0dd9de7bdcaa6
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test, build, verify, and publish the exact main snapshot
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $commit = 'c759c251ab2bbbd794c89f8e5da0dd9de7bdcaa6'
+          $name = 'chatgpt-live-windows-v1.0.0.zip'
+          if ((git rev-parse HEAD) -ne $commit) { throw 'Wrong source revision' }
+          node --test
+          if ($LASTEXITCODE) { throw 'Unit tests failed' }
+          $zip = .\scripts\Build-Release.ps1 -Ref HEAD -Output $name
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne 'bc56de6baced33fb1fb3faa5f4268a27cb09c160d87628041cb9beb07a0fe9fa') { throw "ZIP checksum mismatch: $hash" }
+          Expand-Archive -LiteralPath $zip -DestinationPath 'release check'
+          $root = Join-Path (Get-Location) 'release check/chatgpt-live-windows'
+          node tests/preview-smoke.mjs $root
+          if ($LASTEXITCODE) { throw 'Preview test failed' }
+          .\tests\windows-launcher.ps1 -ReleaseRoot $root
+          if ($LASTEXITCODE) { throw 'Launcher test failed' }
+          $notes = @'
+          ## Windows / Cài đặt
+          **Download chatgpt-live-windows-v1.0.0.zip below.** Extract All, run Preview.cmd, then save drafts, quit ChatGPT completely and open Start-ChatGPT.cmd. Use Ctrl+Alt+T for Theme and Ctrl+Alt+B to restore.
+
+          **Tải chatgpt-live-windows-v1.0.0.zip bên dưới.** Giải nén toàn bộ rồi chạy Preview.cmd. Lưu bản nháp, thoát hẳn ChatGPT rồi mở Start-ChatGPT.cmd. Nhấn Ctrl+Alt+T để mở Theme. Ctrl+Alt+B gỡ hiệu ứng trong phiên hiện tại.
+
+          Includes animated wallpaper, six presets, English and Vietnamese settings, and a fix for the opaque chat background when switching conversations. The sample MP4 is included. To upgrade, extract into a fresh folder and copy your personal assets/goku-loop.mp4 and settings files from the old folder.
+
+          [Setup and troubleshooting](https://github.com/yd5gwywtwk-lgtm/ChatGPT-live-wallpaper/blob/v1.0.0/README.md)
+          '@
+          $notes += [Environment]::NewLine + [Environment]::NewLine + "SHA-256: $hash"
+          gh release create v1.0.0 $zip --repo "$env:GITHUB_REPOSITORY" --target $commit --title 'ChatGPT Live for Windows v1.0.0 - Live Wallpaper and Theme' --notes $notes
+          if ($LASTEXITCODE) { throw 'Release creation failed' }
