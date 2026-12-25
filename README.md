@@ -73,6 +73,10 @@ Keep a separate MP4 and JSON pair for each wallpaper if you want different style
 
 ## Troubleshooting
 
+**The sidebar video moves but the conversation is black.** Update the launcher, save your drafts, quit ChatGPT completely and reopen it with Start-ChatGPT.cmd. Press Ctrl+Alt+T to check that Live wallpaper is on. Switch between two conversations and bring the window back from the background. The video pauses while hidden and should resume when visible. Theme can remain off.
+
+For a local regression check from the source checkout, run `node tests/wallpaper.mjs` with Node.js 22+ and Chrome installed. Set CGLW_CHROME to the Chrome executable if needed. This uses a temporary profile, the sample clip and a simulated desktop backing layer.
+
 | Symptom | What to check |
 | --- | --- |
 | The preview opens but only the intro plays | Extract the entire ZIP to restore the sample wallpaper. If you added a personal video, check its name and format. Move it out of **assets** and select **Replay intro** to try the sample again. |
