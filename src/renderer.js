@@ -37,6 +37,7 @@ globalThis.installGokuStartup = async function (options = {}) {
     body[data-goku-wallpaper="full"] :is([data-app-shell-frame],[data-app-shell-workspace-row],
       [data-app-shell-workspace],[data-app-shell-active-page],[data-app-shell-main-surface],
       [data-app-shell-surface-backing]),
+    body[data-goku-wallpaper="full"] [data-app-shell-surface-backing]::before,
     body[data-goku-wallpaper="full"] [data-app-shell-main-surface]
       :is(.thread-scroll-container,[data-rail-chat-transcript]) {
       background-color:transparent!important;
@@ -106,16 +107,34 @@ globalThis.installGokuStartup = async function (options = {}) {
     canvas: sketchCanvas, video, settings: options.revealSettings, onComplete: syncWallpaper,
   });
 
+  const chatMarkers = '[data-composer-surface-variant],[data-turn-response],[data-user-message-bubble],[data-codex-composer],[data-codex-composer-root],form[data-thread-find-composer],.thread-scroll-container,[data-goku-chat]';
+  let lastChatAt = -Infinity;
   function visibleMain() {
-    return [...document.querySelectorAll('[data-app-shell-main-surface]')].find(element => {
-      const rect = element.getBoundingClientRect();
-      return rect.width > 0 && rect.height > 0 && element.checkVisibility?.({checkVisibilityCSS:true}) !== false
-        && element.querySelector('[data-codex-composer],[data-codex-composer-root],form[data-thread-find-composer],.thread-scroll-container,[data-goku-chat]');
-    }) || null;
+    const now = performance.now();
+    let transitioning = null;
+    for (const surface of document.querySelectorAll('[data-app-shell-main-surface]')) {
+      const marker = surface.querySelector(chatMarkers);
+      const box = getComputedStyle(surface).display === 'contents' ? marker : surface;
+      if (!box || !box.clientWidth || !box.clientHeight || box.checkVisibility?.({visibilityProperty:true}) === false) continue;
+      if (marker) {
+        lastChatAt = now;
+        return surface;
+      }
+      // React can clear a thread before mounting the new composer.
+      if (surface === main && now - lastChatAt < 800) transitioning = surface;
+    }
+    return transitioning;
   }
 
   function showWallpaper(show) {
-    if (wallpaperShown === show) return;
+    if (wallpaperShown === show) {
+      // Restore the wallpaper flag if the shell reset it during navigation.
+      if (show && body.getAttribute('data-goku-wallpaper') !== 'full') {
+        body.setAttribute('data-goku-wallpaper', 'full');
+      }
+      if (background.hidden !== !show) background.hidden = !show;
+      return;
+    }
     wallpaperShown = show;
     background.hidden = !show;
     if (show) {
@@ -156,6 +175,9 @@ globalThis.installGokuStartup = async function (options = {}) {
   function bindMain() {
     rebindQueued = false;
     if (disposed) return;
+    // The app shell may remove injected siblings when recreating its layout.
+    if (!style.isConnected) document.head.append(style);
+    if (!background.isConnected) body.append(background);
     main = visibleMain();
     applyColorScheme();
     syncWallpaper();
@@ -163,7 +185,8 @@ globalThis.installGokuStartup = async function (options = {}) {
 
   function queueRebind(records) {
     if (disposed || rebindQueued) return;
-    if (records.every(record => (record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest('[data-goku-owned]'))) return;
+    const needsRepair = !style.isConnected || !background.isConnected || background.hidden === wallpaperShown;
+    if (!needsRepair && records.every(record => (record.target.nodeType === 1 ? record.target : record.target.parentElement)?.closest('[data-goku-owned]'))) return;
     rebindQueued = true;
     queueMicrotask(bindMain);
   }
@@ -331,7 +354,7 @@ globalThis.installGokuStartup = async function (options = {}) {
     }
     watchdog = setInterval(() => {
       if (options.managed && Date.now() - lastHeartbeat > 15000) { dispose('error'); return; }
-      if (mediaReady) bindMain();
+      if (mediaReady && !document.hidden) bindMain();
     }, 1000);
     phase = 'ambient';
     if (options.intro === true) replay();
@@ -349,7 +372,8 @@ globalThis.installGokuStartup = async function (options = {}) {
       mediaReady = true;
       prepareDuringIntro();
       observer = new MutationObserver(queueRebind);
-      observer.observe(body, {subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+      observer.observe(body, {subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','data-app-shell-main-surface','data-composer-surface-variant','data-turn-response','data-goku-wallpaper']});
+      observer.observe(document.head, {childList:true});
       themeObserver = new MutationObserver(applyColorScheme);
       themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class','data-theme','style']});
       document.addEventListener('visibilitychange',bindMain);
