@@ -2,12 +2,16 @@
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
 function Write-LauncherLog([string]$Line) {
- $path = Join-Path $projectRoot 'launcher.log'
- $log = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
- if ($log -and $log.Length -ge 1MB) {
-  Move-Item -LiteralPath $path -Destination ($path + '.1') -Force -ErrorAction Stop
+ try {
+  $path = Join-Path $projectRoot 'launcher.log'
+  $log = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+  if ($log -and $log.Length -ge 1MB) {
+   Move-Item -LiteralPath $path -Destination ($path + '.1') -Force -ErrorAction Stop
+  }
+  Add-Content -LiteralPath $path -Value $Line -Encoding UTF8 -ErrorAction Stop
+ } catch {
+  Write-Warning "Could not update launcher.log: $($_.Exception.Message)" -WarningAction Continue
  }
- Add-Content -LiteralPath $path -Value $Line -Encoding UTF8 -ErrorAction Stop
 }
 try {
  $package=Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1

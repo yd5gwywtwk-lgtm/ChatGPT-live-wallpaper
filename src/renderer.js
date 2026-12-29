@@ -353,6 +353,7 @@ globalThis.installGokuStartup = async function (options = {}) {
     if (reason === 'user' || reason === 'error') {
       try { sessionStorage.setItem(disabledKey, '1'); } catch {}
       window.__gokuWallpaperDisabled = true;
+      window.__gokuWallpaperSessionId = sessionId;
       // The controller polls the disabled flag and session ID once per second.
       if (reason === 'user') notify(options.introLanguage === 'vi'
         ? 'Đã gỡ hiệu ứng. Để đóng --remote-debugging-port, thoát hẳn ChatGPT từ khay hệ thống rồi mở lại từ Start.'

@@ -38,7 +38,11 @@ export async function mediaChecks(check, js) {
     assert.equal(ok,true);
   });
   await check('B28',async()=>{
-    await js(`window.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,altKey:true,code:'KeyB'}));true`);
+    const sessionId = await js('window.__gokuStartup.sessionId');
+    assert.ok(sessionId);
+    await js(`window.__gokuWallpaperSessionId = 'stale-' + window.__gokuStartup.sessionId;
+      window.dispatchEvent(new KeyboardEvent('keydown',{ctrlKey:true,altKey:true,code:'KeyB'}));true`);
+    assert.equal(await js('window.__gokuWallpaperSessionId'), sessionId);
     assert.ok(await js(`!window.__gokuStartup && window.__gokuWallpaperDisabled && [...document.querySelectorAll('[role=status]')].some(el=>el.textContent.includes('system tray'))`));
   });
 }
