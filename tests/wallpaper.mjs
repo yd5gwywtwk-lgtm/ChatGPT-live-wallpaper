@@ -7,6 +7,7 @@ import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
+import {mediaChecks} from './sandbox.mjs';
 import {session} from '../src/cdp.mjs';
 
 const source=dirname(dirname(fileURLToPath(import.meta.url)));
@@ -94,6 +95,7 @@ async function browserTest(base){
     await load();
     await until(()=>js('window.__gokuStartup?.status().ready'));
     await wallpaperChecks(js);
+    await mediaChecks(check, js);
   } finally {client.close();}
 }
 
