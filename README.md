@@ -44,6 +44,8 @@ To carry your choice to another PC, copy `intro-settings.json` into the new laun
 
 ## Use your own MP4
 
+**Desktop limit: 8 MiB (8,388,608 bytes) per MP4.** If a personal clip is larger, Desktop skips it and tries the included sample. Compress the clip as H.264, shorten the loop, or lower the resolution and relaunch. Preview streams the file separately and can play a larger clip. A successful preview alone does not confirm it fits the desktop limit.
+
 1. Open the **assets** folder. Copy your H.264 MP4 there and name it **`goku-loop.mp4`**. If Windows hides file endings, select **View → Show → File name extensions** in File Explorer to check the exact name.
 2. Select **Replay intro** in the preview, or quit ChatGPT and start it again with the launcher. Your MP4 takes priority. To go back to the sample wallpaper, move your `goku-loop.mp4` out of **assets**.
 
@@ -107,12 +109,16 @@ ChatGPT Live checks that its local connection still belongs to the ChatGPT Deskt
 
 ## Turn off the effects or remove the launcher
 
+**Remote debugging stays open while ChatGPT is running.** Restore.cmd and Ctrl+Alt+B remove the wallpaper and interface effects only. To close the port opened with `--remote-debugging-port`, save drafts, quit ChatGPT completely from the Windows system tray, then reopen the regular app from Start.
+
 1. Press `Ctrl+Alt+B` in ChatGPT or double-click `Restore.cmd` to remove the effects from the current session.
 2. Run `scripts\Restore-Desktop-Icon.cmd` if you installed the launcher’s desktop shortcut. If the shortcut has since been changed, the tool preserves the backup in `local-state`.
 3. Quit ChatGPT completely and open it normally from Start. This also closes the local debugging session.
 4. Once the shortcut and normal startup are restored, you can remove the extracted launcher folder.
 
 ## Source and verification
+
+The launcher rotates launcher.log before appending when it reaches 1 MiB. It retains one prior generation as launcher.log.1. Keep both files private.
 
 | Files | Purpose |
 | --- | --- |

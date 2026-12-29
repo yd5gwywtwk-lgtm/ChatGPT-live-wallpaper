@@ -1,6 +1,14 @@
 ﻿param([switch]$Restore,[switch]$CheckOnly,[int]$AttachPort=0,[int]$AttachPid=0,[switch]$Console)
 $ErrorActionPreference='Stop'
 $projectRoot=Split-Path -Parent $PSScriptRoot
+function Write-LauncherLog([string]$Line) {
+ $path = Join-Path $projectRoot 'launcher.log'
+ $log = Get-Item -LiteralPath $path -Force -ErrorAction SilentlyContinue
+ if ($log -and $log.Length -ge 1MB) {
+  Move-Item -LiteralPath $path -Destination ($path + '.1') -Force -ErrorAction Stop
+ }
+ Add-Content -LiteralPath $path -Value $Line -Encoding UTF8 -ErrorAction Stop
+}
 try {
  $package=Get-AppxPackage -Name OpenAI.Codex | Select-Object -First 1
  if(-not $package) { throw 'ChatGPT Desktop from Microsoft Store was not found for this Windows account.' }
@@ -56,13 +64,13 @@ public static class StoreLauncher {
  $arguments=@($inject,$port,$appProcess,$exe)
  if($Restore) { $arguments+='--restore' }
  $ErrorActionPreference='Continue'
- & $node @arguments 2>&1 | ForEach-Object { $line=$_.ToString(); $line | Add-Content -LiteralPath (Join-Path $projectRoot 'launcher.log') -Encoding UTF8; if($Console){Write-Host $line} }
+ & $node @arguments 2>&1 | ForEach-Object { $line=$_.ToString(); Write-LauncherLog $line; if($Console){Write-Host $line} }
  $resultCode=$LASTEXITCODE
  $ErrorActionPreference='Stop'
  if($resultCode -ne 0) { throw 'The launcher could not apply the effects. See launcher.log in the launcher folder. To use ChatGPT normally, quit it completely and reopen it from Start.' }
 } catch {
  $message=$_.Exception.Message
- $message | Add-Content -LiteralPath (Join-Path $projectRoot 'launcher.log') -Encoding UTF8
+ Write-LauncherLog $message
  if($Console) { Write-Error $message }
  else { Add-Type -AssemblyName PresentationFramework; [void][Windows.MessageBox]::Show($message,'ChatGPT Live') }
  exit 1

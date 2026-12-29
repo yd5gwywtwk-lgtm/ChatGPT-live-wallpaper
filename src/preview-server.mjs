@@ -27,7 +27,8 @@ const server=createServer(async(req,res)=>{
    if(req.method==='GET'){
     res.writeHead(200,headers).end(JSON.stringify(await readThemeSettings(root)));return;
    }
-   if(req.method!=='POST'||req.headers.origin!==`http://127.0.0.1:${server.address().port}`||req.headers['content-type']!=='application/json'){
+   const mediaType=req.headers['content-type']?.split(';',1)[0].trim().toLowerCase();
+   if(req.method!=='POST'||req.headers.origin!==`http://127.0.0.1:${server.address().port}`||mediaType!=='application/json'){
     res.writeHead(403).end();return;
    }
    let size=0;
